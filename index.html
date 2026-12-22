@@ -1,0 +1,3285 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4e9;color:#243e33;font:16px "Segoe UI",sans-serif}main{max-width:1320px;margin:auto;padding:4vh 3vw}header,.bar,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row,.bar{justify-content:space-between}h1{font: bold clamp(28px,3vw,44px) Georgia;margin:0}header{margin-bottom:24px}button{font-family:inherit;font-size:15px;font-weight:600;color:inherit;border:1px solid #ced5c5;border-radius:10px;background:#fffef6;padding:11px 15px;cursor:pointer}button:hover{border-color:#33694e;background:#e5eddb}button.on,#pause{color:white;background:#275942;border-color:#275942}#pause{min-width:112px}.tools{gap:5px}.grid{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}canvas{display:block;width:100%}#world{image-rendering:pixelated;border-radius:17px;cursor:crosshair;touch-action:manipulation}aside{background:#fffef7;padding:22px;border:1px solid #dce0cf;border-radius:17px}h2{font-size:19px;margin:0}.row{margin:17px 0;flex-wrap:nowrap}.row b{font-size:21px;font-variant-numeric:tabular-nums}.row span{flex:1}i{display:inline-block;width:11px;height:11px;border-radius:50%}hr{border:0;border-top:1px solid #dee3d6;margin:20px 0}p{font-size:14px;color:#586e5e;line-height:1.5;margin:10px 0 0}.bar{margin:14px 0}.bar strong{font-size:18px}#add{display:flex;gap:6px;margin-top:14px}#add button{flex:1;padding:9px 3px;font-size:14px}#add canvas{width:44px;margin:auto;image-rendering:pixelated}#plot{margin-top:10px}.small{font-size:13px;color:#647768}#reset{font-size:20px;padding:7px 12px;margin-left:6px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}main{padding:16px}header{margin-bottom:14px}aside{padding:16px}#plot{height:110px}button{padding:10px}#pause{min-width:95px}}
+
+#evolution{background:#fffef7;border:1px solid #dce0cf;border-radius:17px;padding:18px 22px}
+#evolution .bar{margin:0 0 12px}
+#evolution label{display:flex;align-items:center;gap:7px;font-size:14px;flex-wrap:wrap}
+input{accent-color:#275942;width:105px}output{width:42px;font-weight:bold}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 2px;text-align:right;border-bottom:1px solid #e2e6d8}
+th{font-weight:500;color:#586e5e;font-size:13px}th:first-child,td:first-child{text-align:left}
+#event{color:#674598;font-weight:600}#evolution p{margin-top:8px}
+@media(max-width:550px){#evolution{padding:12px}td,th{font-size:12px}#hint{font-size:13px}td i{display:none}}
+
+#neuro{background:#142e2b;color:#f3f6e7;border-radius:17px;padding:16px;min-width:0}
+#neuro .bar{margin:0 0 10px}#neuro p{color:#c2d5cc;font-size:13px}
+#neuro button,#animal{color:#eef8ea;border:1px solid #50746c;background:#22453f;border-radius:8px;padding:8px;font:inherit}
+#neuro button:hover{background:#35635c}
+#decision{color:#ffda81;font-weight:600}#feedback{font-variant-numeric:tabular-nums}
+#map,#details,section{min-width:0}
+.grid:has(#neuro:not([hidden])) section{display:contents}
+@media(min-width:941px){
+.grid:has(#neuro:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:550px){#neuro{padding:9px}#neuro button,#animal{font-size:14px}}
+
+#spotlight{background:#fffef7;border:1px solid #d6dfce;border-radius:16px;padding:12px 16px;margin-bottom:14px}
+#spotlight .bar{margin:0;gap:8px}#spotlight a{font-weight:600;color:#255c47}
+#cards{display:flex;overflow-x:auto;gap:8px}
+#cards button{display:flex;align-items:center;text-align:left;gap:8px;margin-top:10px;white-space:nowrap;padding:6px 12px}
+#cards canvas{width:58px;height:44px;image-rendering:pixelated}
+#cards small{display:block;font-weight:400}
+#notice{font-size:14px;margin:5px 0 0}
+#spotlight input{width:auto}
+#lineages{margin:9px 0;flex-wrap:wrap}#lineages button{padding:7px 11px;font-size:14px}
+#foxLine{border-color:#d86a25}#foxLine.on{background:#a24510}
+#hareLine{border-color:#4585b7}#hareLine.on{background:#275b86}
+#cards .fox{border-left:5px solid #e8752d}#cards .hare{border-left:5px solid #548ccd}
+#adaptPanel{background:#fffef7;padding:15px 18px;border:1px solid #dce0cf;border-radius:14px;margin-bottom:12px}
+#dietBar:not([hidden]){display:flex;height:9px;overflow:hidden;border-radius:6px;margin-top:8px;background:#dce0cf}
+#grassPart{background:#6e9a33}#berryPart{background:#ce3559}#meatPart{background:#db8735}
+#add{display:grid;grid-template-columns:1fr 1fr}
+
+#climateBox{background:#e2ecdc;border-radius:14px;padding:12px 16px;margin-bottom:10px}#weather{border:1px solid #afc8b7;background:#fffef7;color:#275942;border-radius:7px;padding:7px;font:inherit}
+#healthInfo{color:#70344f;padding:8px 0;font-weight:600}
+#hazardTools{gap:6px;margin:0 0 8px}#hazardTools button{padding:7px 10px;font-size:14px}#hazardTools button.on{background:#943c23;border-color:#943c23}#aimHelp{font-size:14px;color:#80351d;margin:0 0 7px}
+#director{background:#173c36;color:#fffbed;padding:10px 13px;border-radius:15px;margin-bottom:10px}
+#director button{font-size:13px;color:#fffbed;background:#28534b;border-color:#487166;padding:6px 10px}
+#director button:hover,#director button[aria-pressed=true]{background:#ffe097;color:#193e37}
+#director .bar b{color:#ffde85;font-size:15px}
+#cinema:not([hidden]){display:grid;grid-template-columns:min(38%,260px) 1fr;align-items:center;gap:14px;margin-top:8px}
+#lens{border-radius:8px;image-rendering:pixelated;background:#102e2a}
+#heroName{font-size:17px}#heroStory{color:#ffdf91;margin:4px 0;line-height:1.25;height:2.5em;overflow:auto}
+#heroData{font-size:13px;color:#c3dfcf;font-variant-numeric:tabular-nums;margin-bottom:6px}
+@media(max-width:600px){#cinema:not([hidden]){grid-template-columns:1fr;gap:6px}#lens{width:100%;max-width:290px;margin:auto}#heroStory{height:2.5em}}
+#coats button{padding:6px 9px;font-size:14px}#coats button:disabled{opacity:.55;cursor:default}#heroCoat{color:#dce7c3;font-size:14px;margin-bottom:4px}
+#bodyList button{padding:7px 10px;font-size:14px}#bodyList button:disabled{opacity:.55}#bodyList+details{margin:12px 0;font-size:14px}#bodyList+details summary{cursor:pointer}#heroBody{font-size:14px;color:#ffdf91;margin-bottom:4px}#bodyDemoLink{color:#275942}
+#portrait{float:right;width:88px;margin:0 0 4px 8px;image-rendering:pixelated;background:#31564c;border-radius:12px}#heroBody{line-height:1.35}#heroStory{height:auto;min-height:2.5em}
+main{padding-top:18px}header{margin-bottom:14px}#reset{font-size:15px;padding:11px 15px}
+#welcome,#originControl{background:#e2ecdc;border-radius:14px;padding:13px 17px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#welcome{margin-bottom:16px;justify-content:space-between}#welcome p{margin:2px 0 0}#welcome a{color:#21583f;font-weight:600}
+#originControl{padding:10px;margin-top:12px;font-weight:600;gap:7px}#autoLife{width:17px;height:17px;margin:0}
+#climateBox{background:transparent;padding:0;margin:0}#climateBox .bar{margin:4px 0!important;font-size:14px}
+#effects{margin:4px 0}#modes{margin:12px 0 6px}#modes button{padding:8px 12px}#day{margin-left:auto}
+#toolsPanel{margin:8px 0 12px;font-size:14px}#toolsPanel h2,#toolsPanel hr{display:none}
+#add{flex-wrap:wrap;margin:8px 0}#add button{min-width:76px}#hint{margin:5px 0 12px}
+summary{cursor:pointer;color:#285d46;font-weight:600}summary:hover{text-decoration:underline}
+.fold{border-top:1px solid #d8dfcd;padding:13px 0}.fold[open]>summary{margin-bottom:12px}
+aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
+#plantStats{font-variant-numeric:tabular-nums;margin:10px 0 14px}#director{scroll-margin:10px}
+#details .fold{background:#fffef7;padding:15px;border-radius:15px}
+@media(max-width:940px){#welcome{gap:6px}#modes button{font-size:14px;padding:7px}#originControl{width:fit-content}}
+#day{padding:6px 10px;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}#heroMood{font-size:14px;margin-bottom:4px}#nightWatch,#fearWatch{padding:7px 9px;font-size:14px;margin-bottom:10px}#nightWatch:disabled,#fearWatch:disabled{opacity:.62;cursor:default}
+#runBar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
+#runBar select{padding:7px;border-radius:8px;border:1px solid #becfbc;color:inherit;background:#fffef7;font:inherit}
+#review,#continueRun{background:#275942;color:white}#review{padding:9px 14px}#review:hover,#continueRun:hover{background:#173c36}
+#untilReport{color:#536b60;font-variant-numeric:tabular-nums}
+#recap{width:min(760px,96vw);max-height:92dvh;background:#f8f7ed;color:#213e34;border:0;border-radius:20px;padding:0;box-shadow:0 20px 85px #071a1740}
+#recap[open]{display:flex;flex-direction:column}#recap::backdrop{background:#102b27aa}
+.reportHead,.reportFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px}
+.reportHead{background:#183e35;color:white}.reportHead h2{font: bold 27px Georgia;margin-top:3px}.reportHead small{color:#ffe49e}
+#exitReport{border:0;background:#ffffff1a;color:white;font-size:22px;padding:4px 12px}
+.reportBody{padding:18px 22px 4px;overflow:auto;min-height:0}.reportBody h3{margin:18px 0 8px;font-size:17px}
+#runNumbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#runNumbers div{padding:10px;background:#e4eddd;border-radius:12px;font-size:13px}
+#runNumbers b{display:block;font: bold 26px Georgia;margin-bottom:3px}
+#reportNote,#losses{font-size:14px;margin-top:10px;line-height:1.55;white-space:pre-line}
+#runChart{background:#fffef9;border-radius:10px}#chartLegend{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0;font-size:13px}
+#highlights article{display:grid;grid-template-columns:82px 1fr;border-top:1px solid #dfe4d5;padding:11px 0;font-size:14px}
+#highlights small{font-weight:bold;color:#37664b;padding-top:2px}#highlights p{margin:3px 0 0}
+.reportFoot{background:#fffef7;border-top:1px solid #dce1d5;flex-wrap:wrap}#resetWarning{font-size:13px;flex:1;min-width:120px}#replaceRun{color:#943c23}
+@media(max-width:540px){#runNumbers{grid-template-columns:1fr 1fr}.reportBody,.reportHead,.reportFoot{padding:12px}#highlights article{grid-template-columns:65px 1fr}.reportFoot span{flex-basis:100%}}#senseToggle{display:flex;align-items:center;gap:6px;margin:10px 0;font-size:14px}#senseMap{width:16px;height:16px}
+#heroFood{background:#102e2a;padding:7px 10px;border-radius:9px;margin:6px 0;overflow:hidden}
+#heroDiet{font-size:14px;font-weight:600;color:#fffbed;font-variant-numeric:tabular-nums;line-height:1.55}
+#heroDiet strong{display:block;color:#b9daca;font-size:12px;font-weight:500}
+#heroDiet span{display:inline-block;margin-right:10px;white-space:nowrap}
+@media(max-width:540px){#heroFood{clear:both}}
+#heroDietBar:not([hidden]){display:flex;height:7px;border-radius:4px;overflow:hidden;margin:5px 0 1px}
+#heroGrass{background:#a5d967}#heroBerry{background:#ff7997}#heroMeat{background:#ffb450}
+#mapViewTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:6px 0 9px;color:#425e51;font-size:13px}
+#mapViewTools button{padding:5px 10px;font-size:14px}
+#mapViewTools button:disabled{opacity:.5;cursor:default}
+#zoomLevel{width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#world{user-select:none;touch-action:none}
+#fieldGuide{margin:12px 0 18px;background:#fffef6;border:1px solid #dce0cf;border-radius:12px;overflow:hidden}
+#fieldGuide summary{cursor:pointer;padding:10px 15px;font-weight:600}
+#fieldGuide summary:focus-visible{outline:2px solid #33694e;outline-offset:-3px}
+#fieldGuide>summary{font-family:Georgia,serif;font-size:18px}
+#fieldGuide details{border-top:1px solid #dce0cf}
+#fieldGuide details[open]>summary{color:#275942;background:#f2f5e9}
+#fieldGuide p{margin:8px 15px 12px;max-width:84ch}
+#welcome[hidden],#notice:empty{display:none}
+.examples{display:flex;flex-wrap:wrap;gap:12px 22px;padding:12px 16px 18px}
+.examples a{color:#275942;font-weight:600}
+#splitStats,#splitProgress{line-height:1.5}
+#timelineControls{display:flex;gap:6px;flex-wrap:wrap}
+#timelineControls button{font-size:14px;padding:8px 14px}
+#timelineControls [aria-pressed=true]{color:white;background:#275942}
+#highlights h4{background:#e4eddd;color:#275942;margin:12px 0 0;padding:8px 12px;border-radius:8px}
+#highlights details{margin:8px 0}
+#highlights summary{cursor:pointer;font-weight:600;padding:10px;background:#e4eddd;border-radius:8px}
+#yearSummary{margin:10px 0;line-height:1.5}
+</style>
+<main><header><h1 lang="en">Life simulation</h1><div class="tools"><button id="pause">Ⅱ　Пауза</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button><button id="reset" title="Новая карта и новое поколение животных">Новый мир</button><button id="empty" title="Оставить карту и заново заселить её животными">Заселить заново</button></div></header><div id="runBar">
+ <button id="review">Статистика</button>
+ <label>Показывать статистику <select id="interval" aria-label="Как часто показывать итоги"><option value="20">Каждый год</option><option value="40">Каждые 2 года</option><option value="60">Каждые 3 года</option><option value="0">По запросу</option></select></label>
+ <span id="untilReport"></span>
+</div>
+<dialog id="recap" aria-labelledby="recapTitle">
+ <div class="reportHead"><div><small id="reportTime"></small><h2 id="recapTitle">Статистика</h2></div><button id="exitReport" aria-label="Закрыть итоги">×</button></div>
+ <div class="reportBody">
+  <div id="runNumbers"></div>
+  <div id="reportNote"></div>
+  <h3>Численность по происхождению</h3>
+  <canvas id="runChart" width="720" height="154" aria-label="Динамика численности двух линий животных"></canvas>
+  <div id="chartLegend"></div>
+  <h3>Переломные моменты</h3>
+  <div id="timelineControls" role="group" aria-label="Период событий">
+   <button id="yearEvents" aria-pressed="true">За этот год</button>
+   <button id="allEvents" aria-pressed="false">Вся история</button>
+  </div>
+  <p id="yearSummary"></p>
+  <div id="highlights"></div>
+  <details class="fold"><summary>Рождения, мутации и потери</summary><div id="losses"></div></details>
+ </div>
+ <div class="reportFoot"><span id="resetWarning"></span><button id="continueRun">Продолжить</button><button id="replaceRun" hidden></button></div>
+</dialog>
+<div id="welcome" hidden><div><strong id="introTitle"></strong><p id="introText"></p></div><a href="index.html">Вернуться на поляну</a></div>
+<details id="fieldGuide"><summary>Как устроена поляна</summary>
+ <details><summary>Примеры без сохранения</summary><nav class="examples"><a id="originLink" href="index.html?demo=origin">Заселение поляны</a>
+<a href="index.html?demo=disasters" target="_top" id="disasterLink" style="color:#275942">Стихийные бедствия</a>
+<a href="index.html?demo=winter" target="_top" id="winterLink" style="color:#275942">Зимовка</a>
+<a href="index.html?demo=1" target="_top" id="preview">Наследование признаков</a>
+<a href="index.html?demo=fox" target="_top" id="foxExample">Семья лис</a>
+<a href="index.html?demo=senses" target="_top">Охота по запаху</a>
+<a id="nightLink" href="index.html?demo=night" target="_top">Ночная активность</a>
+<a href="index.html?demo=body" id="bodyDemoLink" target="_top">Мутации тела</a></nav></details>
+ <details><summary>Как проследить за решением одного животного?</summary>
+  <p>Выбери «Нейросеть» над картой и нажми на зайца или лису. В описании видны номер особи, её текущее действие, цель, запас энергии и выносливость. Нажимай «Шаг +1», чтобы разобрать погоню по тактам.</p>
+  <p>Цель и действие могут различаться. Например, заяц ищет корм, замечает лису и бросается бежать. Цель выбирается с учётом голода, жажды, усталости, доступной еды и опыта. На схеме сети показан выбор манёвра при движении к цели. Препятствия и близкая опасность дополнительно меняют траекторию.</p>
+ </details>
+ <details><summary>Как зверь находит воду и запоминает опасные места?</summary>
+  <p>При жажде зверь может вернуться к знакомому берегу. Если водопой ещё неизвестен, он обследует окрестности, пока не обнаружит доступный берег. В памяти помещается до 16 мест. Повторное посещение укрепляет воспоминание. При выборе места важны давность, расстояние и опасность поблизости.</p>
+  <p>Например, после встречи с лисой заяц может выбрать другой подход к воде. Осторожные особи сильнее избегают знакомых опасных участков. При сильной жажде даже рискованный водопой становится привлекательнее.</p>
+ </details>
+ <details><summary>Почему лиса прерывает погоню или меняет маршрут?</summary>
+  <p>Лиса бежит наперерез видимой добыче. Потеряв её из виду, она может проверить последнее знакомое место или пойти по свежему следу. Включи «Показать следы и чувства» и выбери лису, чтобы увидеть, какой след она взяла.</p>
+  <p>Быстрый бег истощает выносливость и снижает скорость. Во время отдыха силы восстанавливаются. Взрослые лисы оставляют запаховые метки рядом со своим участком. Осторожная лиса, обнаружив метку другой особи своего пола, может повернуть домой.</p>
+ </details>
+ <details><summary>Как зайцы прячутся от лис?</summary>
+  <p>Спасаясь от погони, заяц может свернуть к ближайшему кусту, если тот находится по пути от хищника. В лесу и у кустов зайца труднее заметить. Если опасность ещё далеко, он может замереть. В карточке появится действие «Затаился в зарослях». Тогда лисе придётся подойти примерно вдвое ближе, чтобы его увидеть.</p>
+  <p>Если лиса подходит вплотную, заяц снова бежит. Первые двое суток зайчата менее заметны и экономнее расходуют энергию. Мать может подкармливать их первые 240 шагов, если сама здорова, сыта и находится рядом.</p>
+ </details>
+ <details><summary>Почему зверь меняет рацион и как учатся детёныши?</summary>
+  <p>В панели «Адаптация» предпочтение показывает, насколько охотно зверь выбирает знакомый корм. Усвоение влияет на энергию от порции и меняется медленнее. Детёныш начинает с обычного для его вида рациона. При кормлении и наблюдении за едой родителя вблизи он осваивает знакомую семье пищу. В диаграмме «Зелень» учитываются и трава, и зимние побеги.</p>
+  <p>После отравления зверь запоминает место и цвет ягод. Сильнее всего он избегает знакомого куста, слабее — похожих ягод вдали. Осторожность постепенно проходит. Повторный опыт укрепляет память, а голод повышает готовность рискнуть.</p>
+ </details>
+ <details><summary>Что происходит с добычей и как кормятся лисята?</summary>
+  <p>Лиса расходует энергию даже в покое, а во время погони тратит больше сил. Ягоды утоляют жажду, но дают лисе примерно вдвое меньше энергии, чем зайцу. Точная прибавка зависит от усвоения пищи.</p>
+  <p>Лиса может подкрасться из укрытия, пока добыча спокойна. Если расстояние долго не сокращается или сил на рывок мало, она прекращает попытку и некоторое время пропускает эту цель.</p>
+  <p>Коричнево-красный кусочек на карте — остатки добычи. Запас зависит от размера жертвы. Лиса может вернуться к остаткам, пока их не съел другой зверь. Мясо постепенно теряет питательность, риск отравления растёт. Зимой оно хранится дольше.</p>
+  <p>У лисы с выводком над спиной видна порция мяса, когда она несёт её к норе. Родитель может покормить встреченного голодного лисёнка или оставить корм у норы. Первое время лисята держатся у выводка, затем выходят за родителями. С возрастом вылазки становятся самостоятельнее. Взрослые лисы помнят партнёра и при новой встрече отдают ему предпочтение в брачный сезон.</p>
+ </details>
+ <details><summary>Сколько длится год и когда появляются детёныши?</summary>
+  <p>В сутках 200 шагов, в сезоне 5 суток, в году 20 суток. Скорость 5× ускоряет ход игрового времени. Зайцы ищут пару весной и летом, лисы зимой. Для встречи нужны взрослые животные с достаточным запасом воды и энергии. Испуг, болезнь и отравление мешают размножению.</p>
+  <p>Чтобы лисы образовали пару, хотя бы одна из них должна поймать добычу за последние 16 игровых суток. Найденные остатки и ягоды помогают выжить, но за успешную охоту засчитывается только собственная поимка. Если охотились успешно оба родителя и у самки достаточно воды и энергии, в помёте может быть от двух до пяти лисят. В остальных подходящих парах рождается два или три лисёнка.</p>
+  <p>У зайчихи беременность длится 420 шагов, у лисицы 545. В описании беременной самки виден остаток срока. После рождения мать может вернуться к голодному детёнышу и покормить его поблизости. У лисят в кормлении может участвовать и отец. Заяц взрослеет через 600 шагов после рождения, лиса через 1600.</p>
+ </details>
+ <details><summary>Почему есть мутации, а нового вида всё ещё нет?</summary>
+  <p>Мутация появляется у отдельного детёныша. Для нового вида нужно, чтобы общее наследуемое отличие закрепилось у нескольких животных. Например, при стандартном пороге 4 подходит заяц со скоростью 110% от исходной, если двое из трёх его зайчат тоже достигают этой скорости.</p>
+  <p>Проверка проходит при рождении помёта начиная с третьего поколения. Оба родителя должны быть живы и принадлежать к одному виду. У зайцев отличие одного из родителей должно проявиться хотя бы у половины помёта. Если зайчонок один, он должен унаследовать этот признак. У лис достаточно одного лисёнка с тем же отличием. Для них порог 4 соответствует изменению скорости на 7,2 процентного пункта, у зайцев — на 10. Родители с общим родителем и пары «родитель и детёныш» исключаются. К семье могут присоединиться живущие рядом взрослые носители того же отличия из других семей. Обе ветви смогут разделиться снова через один игровой год.</p>
+  <p>Со второго года у исходных зайцев и лис есть ещё один путь. Когда с последнего разделения исходного вида прошёл год, каждые шесть игровых часов проверяются взрослые потомки. Уже существующие ветви могут жить рядом с новыми. Неродственные самец и самка из второго поколения или старше могут основать вид рядом друг с другом, если у обоих есть общее отличие в одну сторону выше порога или на его уровне. Беременные самки в этой проверке не участвуют.</p>
+  <p>В разделе «Виды и размножение» уменьши «Порог разделения», если хочешь чаще видеть новые виды. Ползунок «Мутация признака» меняет частоту появления отличий у детёнышей. Чтобы заметить первое разделение, включи «Пауза при появлении первого вида в каждой линии».</p>
+ </details>
+ <details><summary>Как находят пару редкие виды?</summary>
+  <p>Если в новом виде осталось восемь особей или меньше, в брачный сезон они ищут партнёра дальше обычного. Насколько далеко — зависит от обоняния и погоды. Встретив подходящего партнёра, сытое животное отдаёт встрече приоритет. Для малых популяций сезон спаривания немного дольше. Близкие родственники исключаются.</p>
+  <p>Если осталось не более пяти особей и нет неродственного взрослого партнёра своего вида, возможна пара с похожим животным из непосредственного предкового вида. Детёныши такой пары продолжают малую ветвь. При нехватке корма или воды у самки помёт обычно меньше. Новая ветвь может разделиться снова, когда в ней будет хотя бы десять особей.</p>
+  <p>В разделе «Новые виды» верхнее число показывает, сколько новых видов живёт на карте сейчас. Строка «Всего новых видов» учитывает и вымершие виды. В карточке «Родилось» показывает число детёнышей после отделения вида. Для старых сохранений подсчёт начинается с обновления. Выбери линию зайцев или лис, чтобы узнать частоту разделений у её потомков.</p>
+ </details>
+ <details><summary>Как читать ежегодный отчёт?</summary>
+  <p>В «Статистике» выбери «Год», чтобы увидеть события за отчётный год. «Вся история» открывает список по годам с начала наблюдения. Каждый год занимает 20 игровых суток. Скорость 5× ускоряет ход времени, а правила рождения и разделения видов действуют на каждом шаге.</p>
+  <p>Хроника отмечает каждое появление и вымирание вида, его первое потомство, рекорды, бедствия и резкие изменения численности. Из повторяющихся событий, таких как миграция и рост нейросети, записывается первый случай за год.</p>
+ </details>
+ <details><summary>Откуда приходят новые животные и где хранится мой мир?</summary>
+  <p>При включённой миграции зайцы приходят с края карты рядом с травой, а лисы — там, где поблизости есть зайцы. Если зайцев мало или на каждую лису приходится меньше трёх зайцев, вероятность прихода новых лис снижается. Осенью вероятность выше. Отключи «Миграцию», чтобы наблюдать, как меняется численность за счёт рождений и потерь внутри поляны.</p>
+  <p>Обычная поляна сохраняется в этом браузере каждые игровые сутки. При следующем открытии той же страницы восстанавливаются животные, их опыт и история мира. Строка состояния сообщает, удалось ли сохранение. Ссылки на примеры открывают демонстрации без записи в основной мир.</p>
+ </details>
+</details>
+<div class="grid"><section><div id="map"><div id="climateBox"><div class="bar" style="margin:0"><strong id="forecast"></strong><select id="weather" aria-label="Управление погодой"><option value="-1">Погода автоматически</option><option value="0">Ясно</option><option value="1">Дождь</option><option value="2">Гроза</option><option value="3">Туман</option><option value="4">Засуха</option><option value="5">Снег</option><option value="6">Метель</option></select></div><p id="effects"></p><div class="bar" style="margin:7px 0"><b id="warning" role="status"></b></div><div class="bar" style="margin:6px 0 0"><b id="winterTotals"></b></div></div><div class="tools" id="modes"><button id="look">Наблюдать</button><button id="watch">Нейросеть</button><strong id="day"></strong></div>
+<details id="toolsPanel"><summary>Животные, растения и стихии</summary><hr><h2>Добавить на поляну</h2><div id="add"></div><div id="hazardTools" class="tools" role="group" aria-label="Вызвать катастрофу"><b>Вызвать</b><button id="strike0">☄️ Метеорит</button><button id="strike1">🌊 Смерч</button><button id="strike2">🌪️ Торнадо</button><button id="strike3">⚡ Молнию</button><button id="cancelAim" hidden>Отмена</button></div></details><div id="aimHelp" hidden></div><div id="mapViewTools">
+ <span>Колесо — масштаб · Зажми левую кнопку и перетащи карту</span>
+ <div class="tools"><button id="zoomOut" aria-label="Отдалить">−</button><output id="zoomLevel">100%</output><button id="zoomIn" aria-label="Приблизить">+</button><button id="fitMap">Вся поляна</button></div>
+</div><canvas id="world" width="480" height="320" aria-label="Поляна с зайцами и лисами"></canvas><p id="hint"></p><div id="director"><div class="bar"><b>Камера наблюдения</b><button id="cinemaToggle" aria-controls="cinema" aria-expanded="true">Скрыть</button></div>
+<div id="cinema"><canvas id="lens" width="240" height="132" aria-label="Животное крупным планом"></canvas>
+<div><canvas id="portrait" width="136" height="136" aria-label="Строение тела крупным планом"></canvas><strong id="heroName"></strong><div id="heroFood"><div id="heroDiet"></div><div id="heroDietBar" hidden aria-hidden="true"><span id="heroGrass"></span><span id="heroBerry"></span><span id="heroMeat"></span></div>
+</div><div id="heroStory"></div><div id="heroMood"></div><div id="heroBody"></div><div id="heroCoat"></div><div id="heroData"></div><div class="tools"><button id="holdShot">Закрепить</button><button id="nextShot">Другое животное</button></div></div></div></div>
+<div id="spotlight"><div class="bar"><h2 id="summary">Новые виды</h2>
+<label class="small"><input type="checkbox" id="freeze"> Пауза при появлении первого вида в каждой линии</label>
+ </div>
+<div class="tools" id="lineages"><button id="both" class="on">Все виды</button><button id="foxLine"></button><button id="hareLine"></button></div>
+<p id="splitStats" class="small"></p><p id="splitProgress" class="small" hidden></p><div id="notice"></div><div id="cards"></div></div>
+
+<div id="healthInfo" hidden></div><div id="adaptPanel" hidden><h2>Адаптация</h2><p id="mood"></p><p id="bodyDetail"></p><p id="coatDetail"></p><p id="menu"></p><div id="dietBar"><div id="grassPart"></div><div id="berryPart"></div><div id="meatPart"></div></div><p id="skills"></p><p id="adjust"></p><hr><b>Зимняя шерсть <span id="furValue"></span></b> <progress max="100" id="coat" style="width:38%;accent-color:#537797"></progress><p id="storage"></p></div><div id="waterPanel" hidden style="margin:0 0 10px;color:#226282"><b id="waterText"></b> <progress max="100" id="waterBar" style="accent-color:#147da6;width:45%"></progress></div><div id="mind" hidden style="margin-bottom:14px;padding:14px 18px;background:#e3ecd6;border-radius:14px"></div></div>
+<div id="neuro" hidden>
+<div class="bar"><h2>Нейросеть</h2><select id="animal" aria-label="Выбор животного"></select><button id="tick">Шаг +1</button></div>
+<div id="decision"></div>
+<div id="windowBar" hidden><label>Нейроны <span id="rangeText"></span> <input id="unitScroll" type="range" min="0" step="1" value="0" style="width:50%"></label></div>
+<canvas id="net" width="1240" height="920" aria-label="Сигналы 13 входов, активность скрытого слоя и оценки 5 манёвров"></canvas>
+<div id="probe" style="font-size:14px;color:#a1e9d4;margin-bottom:8px"></div><div id="feedback"></div>
+<p><b style="color:#6ce8bd">● Плюс</b>　<b style="color:#ff9581">● Минус</b>　<b style="color:#ffda81">● Выбор</b></p>
+<p>Фиолетовый контур отмечает выросшие нейроны, дуги — связи между ними. Нажми на нейрон в центре, чтобы увидеть его сигнал и вклад в оценку выбранного манёвра. Размер точки показывает силу сигнала. Толщина линии показывает вклад в следующий слой — сигнал × вес. Справа оценки действий, а не вероятности. «Шаг +1» ставит мир на паузу и продвигает его на один такт.</p>
+</div><div id="details"><details class="fold"><summary>Обучение и настройки мутаций</summary><div style="padding:16px 20px;margin-bottom:14px;background:#fffef7;border:1px solid #dce0cf;border-radius:17px">
+<div class="bar" style="margin-top:0"><h2>Обучение нейросетей</h2><label><input type="checkbox" id="learn" checked style="width:auto"> Учиться</label></div>
+<table><thead><tr><th>Вид</th><th>Решения</th><th>Обновления</th><th>Награда</th></tr></thead>
+<tbody><tr><td>Линия зайцев</td><td id="d1"></td><td id="u1"></td><td id="r1"></td></tr>
+<tr><td>Линия лис</td><td id="d2"></td><td id="u2"></td><td id="r2"></td></tr></tbody></table>
+<div class="bar"><label>Шанс мутации сети <input type="range" id="neuralRate" min="0" max="100" step="5" value="30"><output id="neuralPercent">30%</output></label><strong id="neuralCount"></strong></div>
+<p>Мутация может добавить или удалить скрытый нейрон, создать или разорвать внутреннюю связь и изменить до 14 весов. При удалении нейрона исчезают и все его связи. Верхнего предела роста нет. После решения сеть учится на результате и повторяет до четырёх прошлых примеров. Нажми «Нейросеть» и выбери животное, чтобы увидеть его родителей и число обновлений сети.</p>
+<p>У каждого животного своя сеть. Детёныш получает структуру сети одного из родителей и сочетание обученных весов обоих. Затем он учится самостоятельно. Таблицы и график объединяют виды по происхождению. Список видов показывает каждую популяцию отдельно. Еда, удачный побег и потомство дают награду. Гибель и расход энергии снижают её. Показано среднее за последние 200 завершённых решений.</p>
+<div class="bar" style="margin-bottom:0"><span class="small" id="saveState">Индивидуальные сети</span><button id="forget">Сбросить опыт</button></div></div>
+<div id="evolution">
+<div class="bar"><h2>Эволюция</h2><label>Мутация признака <input id="rate" type="range" min="0" max="100" step="5" value="30"><output id="percent">30%</output></label></div>
+<table><thead><tr><th>Вид</th><th>Поколение<br>макс.</th><th>Скорость</th><th>Обзор</th><th>Расход<br>энергии</th></tr></thead>
+<tbody id="traits"></tbody></table>
+<p id="totals"></p><p id="event"></p>
+<p>В таблице показаны средние значения среди живых животных. У основателей и добавленных вручную животных все показатели равны 100%. Быстрые и зоркие животные тратят больше энергии.</p>
+<p>Детёныш наследует скорость от одного родителя и обзор от другого. При мутации один признак меняется на 5–15 процентных пунктов. Фиолетовый ромб на несколько секунд отмечает новорождённого с мутацией.</p>
+</div></details></div></section>
+<aside><h2>Жизнь на поляне</h2><label id="originControl"><input type="checkbox" id="autoLife" checked> Миграция</label><p id="originStatus"></p><hr><h2>Обитатели</h2><div id="counts"></div><div class="row"><i style="background:#ce3559"></i><span>Ягоды</span><b id="berryCount"></b></div>
+<div class="row"><i style="background:#296046"></i><span>Взрослые деревья</span><b id="treeCount"></b></div>
+<label id="senseToggle"><input type="checkbox" id="senseMap"> Показать следы и чувства</label>
+<details class="fold"><summary>Слух и запахи</summary>
+<p>Выбери животное на карте. Голубой круг показывает базовую дальность слуха, оранжевый — обоняния. Точки отмечают запахи травоядных, ярко-оранжевые — след выбранной добычи.</p>
+<p>Приближающиеся быстрые шаги слышны дальше, даже ночью. Дождь и буря мешают слуху и обонянию. Оба чувства наследуются отдельно и могут меняться от 0 до 4.</p>
+</details>
+<div class="tools"><button id="nightWatch"></button><button id="fearWatch"></button></div>
+<details class="fold"><summary>Сон, зрение и страх</summary>
+<p>Нажми «Ночные» или «Испуганы», чтобы следить за животным. Днём активнее дневные животные, ночью — ночные. Сытые животные могут дремать в часы спада активности.</p>
+<p>Ритм активности и ночное зрение наследуются отдельно. Мутации могут усилить или ослабить оба признака. На третьем уровне ночью видно так же далеко, как днём без мутаций, но яркий свет немного мешает. Светящиеся глаза показывают развитое ночное зрение.</p>
+<p>Хищники, гром, стихийные бедствия и отпор добычи вызывают страх. Испуганные животные убегают и откладывают спаривание. В лесу страх проходит быстрее. Знак «!» отмечает сильный испуг.</p></details>
+<p id="plantStats"></p><details class="fold"><summary>Как растёт лес</summary>
+<p>Ростки травы созревают, дают семена и желтеют перед увяданием. Белые цветки на кустах сменяются ягодами. Спелые ягоды красные, ядовитые — фиолетовые. После сбора куст снова цветёт. Семена разносит ветер.</p>
+<p>Подросшие деревья расширяют лес. Старые деревья отмирают, оставляя просветы. Дождь ускоряет рост, засуха и зима его замедляют.</p>
+<p>Животные приходят с края карты, если поблизости есть корм. Осенью переселение учащается.</p></details><hr><h2>Численность</h2><canvas id="plot" width="520" height="240"></canvas><div class="small">Последние 30 дней</div><details class="fold"><summary>Тело и маскировка</summary><div class="bar"><h2>Эволюция тела</h2></div>
+<p>Числа показывают, сколько животных отличаются от основателей. Нажми на признак, чтобы рассмотреть его в камере.</p>
+<div id="bodyList" class="tools"></div>
+<details><summary>Как устроен естественный отбор</summary>
+<p>Размер и длина лап меняются от 60 до 160%. Крупные животные сильнее в схватке, но медленнее и прожорливее. Длинные лапы ускоряют бег и повышают расход энергии.</p>
+<p>Рога помогают отбиться и оглушают нападающего. Клыки помогают преодолеть защиту добычи. Когти помогают схватить добычу, защищаться и рыть норы.</p>
+<p>Панцирь защищает от нападений и стихийных бедствий, но замедляет бег. Большие уши позволяют раньше заметить опасность и найти пищу. Каждая особенность имеет три уровня и требует энергии.</p>
+<p>Детёныш наследует каждый признак от одного из родителей. Ползунок «Мутация признака» отдельно задаёт шанс изменения тела и шанс изменения окраса, скорости или обзора. Мутация может ослабить признак или убрать его.</p></details><hr>
+<h2>Наследование окраса</h2><p id="hiddenCount"></p><div id="coats" class="tools"></div>
+<p>Выбери окрас, чтобы найти его носителя в камере. Цвет пятен передаётся от одного из родителей и может измениться при мутации. На подходящей местности дальность обнаружения снижается на 35%. Зимой из всех окрасов маскирует только снежный. В лесу и возле кустов зайцам дополнительно помогают укрытия.</p></details><details class="fold"><summary>Стихии, зимовка и здоровье</summary><h2>Стихийные бедствия</h2><p id="disasterLog" style="white-space:pre-line"></p><p>На обычной поляне шанс бедствия в начале каждого нового дня — 5%. Метеорит выжигает луг. Случайный водяной смерч возникает у пруда, а торнадо проходит через сушу. Сильная молния бьёт в одну точку. Кольцо предупреждает об опасности.</p><hr><h2>Зимовка</h2><p>Зимой густеет шерсть. Зайцы объедают побеги, лисы продолжают охотиться. Беременная лисица может вырыть выводковую нору.</p><hr><h2>Здоровье</h2><p id="healthStats"></p><p>Красный крест — болезнь, фиолетовый — отравление. Болезни передаются при близком контакте. После выздоровления появляется временный иммунитет.</p><p>Фиолетовые ягоды ядовиты. Для свежего мяса риск отравления — 5%, для мяса больной добычи — 35%. По мере порчи риск растёт.</p><hr><h2>Водопой</h2><p id="waterStats"></p><p style="margin-bottom:18px">При запасе воды 40–50% животное идёт к пруду. Ягоды тоже утоляют жажду. При 15% голубая капля становится красной. Без воды животное погибает. В режиме наблюдения виден запас воды.</p></details><details class="fold"><summary>Виды и размножение</summary><h2>Виды на поляне</h2><p id="discovery" style="color:#82418d;font-weight:600"></p>
+<div id="catalog" style="max-height:350px;overflow:auto"></div>
+<p><label>Порог разделения <output id="thresholdText">4</output><br><input id="threshold" type="range" min="2" max="10" value="4" style="width:100%"></label></p>
+<p>Новый вид может основать семья с помётом третьего поколения или старше. Со второго года проверяются и взрослые пары. При разделении по помёту общий признак нужен хотя бы половине зайчат или одному лисёнку. Меньший порог позволяет разделиться при меньшем отличии.</p>
+<hr><h2>Размножение</h2><p id="pop1"></p><p id="pop2"></p><p id="foxInfo" style="color:#875020"></p><p id="family" style="color:#973e56"></p></details><details class="fold"><summary>Карта и перезапуск</summary><p>«Новый мир» создаёт другую карту. «Заселить заново» сохраняет ландшафт, растения, погоду и сезон. Оба режима начинают новую симуляцию с 24 зайцами и 6 лисами. В грозу и метель сытые животные пережидают непогоду под деревьями. В лесу слабее ветер, на болотах животные замедляются, на песке быстрее теряют воду. Камни непроходимы. Выбери животное или корм и нажми на луг. Кнопка «Ягоды» высаживает до пяти ягод за раз.</p></details></aside></div></main>
+<script>
+const $=id=>document.getElementById(id), w=$('world'),screenCtx=w.getContext('2d'),scene=document.createElement('canvas'),c=scene.getContext('2d'),g=$('plot').getContext('2d'),land=document.createElement('canvas')
+scene.width=land.width=480;scene.height=land.height=320
+const mode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')
+const recapDemo=mode==='recap',sensesDemo=mode==='senses',nightDemo=mode==='night',originDemo=mode==='origin',bodyDemo=mode==='body',disasterDemo=mode==='disasters',winterDemo=mode==='winter',foxDemo=mode==='fox',demo=recapDemo||sensesDemo||nightDemo||originDemo||bodyDemo||disasterDemo||winterDemo||foxDemo||mode==='1'
+let lineFilter=foxDemo?2:0
+let seed=foxDemo?5:(nightDemo||bodyDemo||mode==='1')?2:1,focusSpecies=0,cardKey='',preparing=false
+const l=land.getContext('2d'),R=demo?()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296):Math.random,rand=n=>Math.floor(R()*n),names=['Трава','Линия зайцев','Линия лис'],colors=['#649637','#4779af','#e46b30'],objects=['траву','зайца','лису','ягоды','ядовитые ягоды']
+const art=[
+ ['.....y....','..a.yyy..a','..aa.b..ab','a..b.b.ab.','.abb.bbb..','..bbbbb...','...ddd....'],
+ ['......w.w.','......wpwp','......wpwp','......www.','..wwwwwwww','wwwwwwwwkw','swwwwwwwww','.swwwwsss.','..ss..ss..'],
+ ['........o.o..','........oko..','w.......ooo..','woo....ooooo.','.roo.oooooko.','..rooooooowww','...roooooww..','....roooow...','....k.k..k...']]
+const pal={w:'#fff9e1',p:'#f0ac99',s:'#b4aca1',o:'#ef7027',r:'#a93c1f',k:'#362d2a',a:'#b7ee55',b:'#49832d',d:'#32642c',y:'#ffda45'}
+function sprite(ctx,t,x,y,flip=false,hop=0,kind,coat,body){
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1)
+ if(body)ctx.scale(body.size/100,body.size/100)
+ const legs=body?Math.round((body.legs-100)/20):0
+ ctx.fillStyle='#25492445';ctx.fillRect(-5,3+legs,10,2)
+ const rows=art[t]
+ for(let j=0;j<rows.length;j++){
+  const row=rows[j]
+  for(let i=0;i<row.length;i++){
+   const key=row[i]
+   if(!pal[key])continue
+   const dy=j-5,foot=t&&j===rows.length-1
+   if(legs<0&&!foot&&dy>=3+legs)continue
+   ctx.fillStyle=pal[key]
+   ctx.fillRect(i-(row.length>>1),dy-hop+(foot?Math.min(0,legs):0),1,foot&&legs>0?1+legs:1)
+  }
+ }
+ if(kind?.parent){
+  // Species markings keep the founding animal's outline, face and tail.
+  ctx.fillStyle=kind.color
+  ctx.fillRect(-3,-1-hop,5,3)
+  ctx.fillRect(-1,-2-hop,3,1)
+  ctx.fillStyle=kind.trim
+  if(kind.shape===0)ctx.fillRect(-3,1-hop,5,1)
+  if(kind.shape===1)ctx.fillRect(-2,-1-hop,1,3)
+  if(kind.shape===2){ctx.fillRect(-3,-1-hop,1,1);ctx.fillRect(0,1-hop,1,1)}
+  if(kind.shape===3)ctx.fillRect(1,-2-hop,1,4)
+ }
+ if(coat!==undefined){
+  ctx.fillStyle=coatColors[coat]
+  if(kind?.parent){ctx.fillRect(-1,-1-hop,2,2);ctx.fillRect(-3,-hop,1,1)}
+  else{ctx.fillRect(-3,-2-hop,3,2);ctx.fillRect(1,-1-hop,2,2);ctx.fillRect(-2,1-hop,2,1)}
+ }
+ if(body)anatomyArt(ctx,body,hop,t)
+ ctx.restore()
+}
+let selected=-2,speed=1,paused=false,time,groups,historyData
+let tracked=null,trails=[]
+let aimed=-1,aimPoint=null
+const radii=[39,25,32,21]
+const strikeButtons=[0,1,2,3].map(i=>$('strike'+i))
+function aim(type){
+ aimed=type;aimPoint=null;w.style.cursor=type<0&&Number(w.dataset.zoom)>1?'grab':'crosshair'
+ strikeButtons.forEach((b,i)=>{
+  b.classList.toggle('on',i===type)
+  b.setAttribute('aria-pressed',String(i===type))
+ })
+ $('cancelAim').hidden=$('aimHelp').hidden=type<0
+ $('hint').hidden=type>=0
+ $('aimHelp').textContent='Нажми в любом месте поляны. Каждый щелчок вызывает катастрофу. Esc — отмена.'
+}
+strikeButtons.forEach((b,i)=>b.onclick=()=>{aim(aimed===i?-1:i);draw()})
+$('cancelAim').onclick=()=>{aim(-1);draw()}
+if(typeof window!=='undefined')window.addEventListener('keydown',e=>{if(e.key==='Escape'&&aimed>=0)$('cancelAim').onclick()})
+function select(t){
+ aim(-1)
+ selected=t;tracked=null
+ $('neuro').hidden=t!==-1
+ $('watch').textContent=t===-1?'Закрыть сеть':'Нейросеть'
+ $('watch').classList.toggle('on',t===-1)
+ $('mind').hidden=t!==-1
+
+ if(t===-1)$('mind').textContent='Выбери животное. Круг показывает дальность поиска еды, линия — направление движения.'
+Array.from($('add').children).forEach((el,i)=>el.classList.toggle('on',t===i));$('look').classList.toggle('on',t===-2);$('hint').textContent=t===-2?'Нажми на животное, чтобы следить за ним.':t===-1?'Нажми на животное':'Нажми на поляну, чтобы добавить '+objects[t]}
+names.forEach((name,t)=>{
+$('counts').insertAdjacentHTML('beforeend','<div class="row"><i style="background:'+colors[t]+'"></i><span>'+name+'</span><b id="n'+t+'"></b></div>')
+const btn=document.createElement('button');btn.innerHTML='<canvas width="24" height="20"></canvas>'+['Трава','Заяц','Лиса'][t];sprite(btn.firstChild.getContext('2d'),t,12,11);btn.onclick=()=>{select(t);draw()};$('add').append(btn)
+})
+function drawBerry(ctx,x,y,bad=false){
+ ctx.fillStyle='#31704a';ctx.fillRect(x-2,y-2,5,4)
+ ctx.fillStyle=bad?'#6813ab':'#d9234c';ctx.fillRect(x-2,y,2,2);ctx.fillRect(x+1,y-1,2,2)
+ ctx.fillStyle=bad?'#e7b5ff':'#ffbec9';ctx.fillRect(x+1,y-1,1,1)
+}
+function plantBerries(x,y,bad=false){
+ let added=0
+ for(const [dx,dy] of [[0,0],[-9,-5],[8,-6],[-6,7],[9,5]]){
+  const px=Math.round(x+dx),py=Math.round(y+dy)
+  if(berries.length<260&&free(px,py)&&!nearest({x:px,y:py},berries,3)&&!nearest({x:px,y:py},eco.bushes,3)){
+   berries.push({x:px,y:py,berry:true,bad});plantBush(berries.at(-1));added++
+  }
+ }
+ return added
+}
+const berryBtn=document.createElement('button')
+berryBtn.innerHTML='<canvas width="12" height="9"></canvas>Ягоды'
+drawBerry(berryBtn.firstChild.getContext('2d'),6,4)
+berryBtn.onclick=()=>{select(3);draw()}
+$('add').append(berryBtn)
+const poisonBtn=document.createElement('button')
+poisonBtn.innerHTML='<canvas width="12" height="9"></canvas>Ядовитые ягоды'
+drawBerry(poisonBtn.firstChild.getContext('2d'),6,4,true)
+poisonBtn.style.gridColumn='1 / -1'
+poisonBtn.onclick=()=>{select(4);draw()}
+$('add').append(poisonBtn)
+$('watch').onclick=()=>{select(selected===-1?-2:-1);if(selected===-1)tracked=groups[1][0]||groups[2][0]||null;draw()}
+select(-2)
+const seasons=['Весна','Лето','Осень','Зима'],terrainNames=['Луг','Лес','Болото','Пески','Каменистая местность']
+const terrain=new Uint8Array(120*80),blocked=new Uint8Array(480*320)
+let mapSeed=0,lake,rocks=[],woods=[],trees=[],climate
+const worldTime=()=>time+(climate?.offset||0)
+const season=()=>Math.floor(worldTime()/1000)%4
+function rngFor(s){return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)}
+function biome(x,y){return terrain[(y>>2)*120+(x>>2)]||0}
+function pond(x,y){return Math.min(Math.hypot((x-lake.x)/47,(y-lake.y)/32),Math.hypot((x-lake.x-29)/35,(y-lake.y-19)/27))}
+function free(x,y){return x>12&&x<468&&y>14&&y<308&&!blocked[(y|0)*480+(x|0)]&&pond(x,y)>1.1}
+function makeRock(x,y,r){
+ const roll=rngFor(mapSeed^Math.imul(x,131071)^Math.imul(y,257))
+ const profile=Math.floor(roll()*4)
+ const width=r*(profile===0?1.32:profile===1?.79:1)
+ const height=Math.round(r*(profile===0?.73:profile===1?1.2:.95))
+ const lean=(roll()-.5)*.8,facet=.28+roll()*.35,rows=[]
+ for(let j=-height;j<=height;j++){
+  const t=j/height
+  let half=Math.sqrt(1-(t*.96)**2)
+  if(profile===2)half=1-Math.abs(t)*.67
+  if(profile===3)half=Math.min(1,1.3-Math.abs(t-.13)*.86)
+  const center=lean*width*t
+  const left=Math.round(center-half*width*(.87+.22*roll()))
+  const right=Math.round(center+half*width*(.85+.22*roll()))
+  rows.push({j,left,right,split:Math.round(left+(right-left)*(facet-.24*t))})
+  // Extend the solid silhouette by three pixels for an animal's feet.
+  for(let dy=-3;dy<=3;dy++){
+   const pad=Math.floor(Math.sqrt(9-dy*dy))
+   for(let dx=left-pad;dx<=right+pad;dx++)
+    blocked[(y+j+dy)*480+x+dx]=1
+  }
+ }
+ return {x,y,r,height,rows}
+}
+function paintRock(rock,winter){
+ const {x,y,height,rows}=rock
+ for(const {j,left,right} of rows)box(x+left+1,y+j+2,right-left+1,1,'#21392f49')
+ for(const {j,left,right,split} of rows){
+  const t=j/height
+  const edge=t>.65?'#3e4849':'#555e62'
+  box(x+left,y+j,right-left+1,1,edge)
+  if(t>.79||right-left<2)continue
+  const top=t<-.43
+  box(x+left+1,y+j,right-left-1,1,top?(winter?'#e7f2f4':'#acaea0'):t>.36?'#707578':'#8a8e8d')
+  if(split>left)box(x+left+1,y+j,split-left,1,top?(winter?'#ffffff':'#d7d4be'):t>.36?'#888b83':'#b0b3a5')
+  if(t>-.3&&right-split>2)box(x+right-2,y+j,2,1,'#626b72')
+ }
+}
+function generateMap(s){
+ mapSeed=s;const roll=rngFor(s),pick=n=>Math.floor(roll()*n)
+ lake=s?{x:95+pick(280),y:64+pick(173)}:{x:344,y:102}
+ rocks=[];woods=[];trees=[];terrain.fill(0);blocked.fill(0)
+ const cells=Array.from({length:12},(_,i)=>i)
+ for(const type of [1,1,1,2,2,3,4,4]){
+  const cell=cells.splice(pick(cells.length),1)[0]
+  const x=45+120*(cell%4)+pick(32),y=40+106*Math.floor(cell/4)+pick(25)
+  const rx=47+pick(25),ry=32+pick(21)
+  for(let j=0;j<80;j++)for(let i=0;i<120;i++){
+   const d=((4*i-x)/rx)**2+((4*j-y)/ry)**2
+   if(d<1+.12*Math.sin(i*.65)+.14*Math.sin(j*.8)+roll()*.1)terrain[j*120+i]=type
+  }
+ }
+ for(let i=0;i<1800;i++){
+  const x=16+pick(448),y=19+pick(282),t=biome(x,y)
+  if(pond(x,y)<1.4)continue
+  if(t===1&&trees.length<105&&trees.every(p=>Math.hypot(x-p.x,y-p.y)>10)){
+   trees.push({living:true,x,y,h:10+pick(9),v:pick(3)})
+   woods.push({x,y})
+  }
+  if((t===4||i%47===0)&&rocks.length<22&&rocks.every(p=>Math.hypot(x-p.x,y-p.y)>26)){
+   const r=4+pick(5)
+   rocks.push(makeRock(x,y,r))
+  }
+ }
+ for(let y=7;y<=327;y+=11)for(let x=0;x<=480;x+=14){
+  if(x>9&&x<471&&y>10&&y<316)continue
+  trees.push({x:x+pick(7)-3,y:y+pick(5),h:13+pick(10),v:pick(3)})
+ }
+ trees.sort((a,b)=>a.y-b.y)
+ terrainBase();landscape()
+}
+function box(x,y,a,b,color){l.fillStyle=color;l.fillRect(Math.round(x),Math.round(y),a,b)}
+function landscape(){
+ const roll=rngFor(mapSeed+5),pick=n=>Math.floor(roll()*n),s=season()
+ const palette=[
+ ['#a8cd71','#76aa60','#7aaf94','#e2cd8a','#a7ac83'],
+ ['#acc85c','#6a9c49','#73a787','#e9c77f','#b4ae80'],
+ ['#cfaf63','#ad854b','#92a477','#e8c585','#ad9b7a'],
+ ['#dbe6e4','#adc8c3','#a0c4ce','#e2dac6','#c1cccf']][s]
+ for(let y=0;y<320;y+=4)for(let x=0;x<480;x+=4){
+  const t=biome(x,y),d=pond(x,y)
+  box(x,y,4,4,palette[t])
+  if(d<1.17)box(x,y,4,4,d>1.03?'#d9c487':d>.87?'#96d9d4':s===3?'#7dbace':'#4aa9b1')
+  else if(roll()<.27){
+   box(x,y,2,1,'#28473430')
+   if(t===2)box(x,y-2,1,3,'#467b65')
+   if(t===4)box(x,y,3,2,'#817f756b')
+   if(t===0&&roll()<.1)box(x,y,3,1,s===2?'#dd5c34':'#fff4c0')
+  }
+ }
+ for(let i=0;i<90;i++){
+  const x=lake.x-40+pick(105),y=lake.y-28+pick(77)
+  if(pond(x,y)<.85)box(x,y,pick(6)+2,1,'#c7f1ee')
+ }
+ for(const p of trees){
+  const {x,y,h,v}=p
+  box(x-6,y-2,13,3,'#243d352f');box(x-1,y-6,3,8,'#765136')
+  const leaves=s===2?['#854731','#bf6432','#edaa37']:s===3?['#3f6358','#76968c','#f2f7f4']:['#29583a','#387743','#64a052']
+  for(let j=0;j<3;j++)for(let k=0;k<4;k++){
+   const a=Math.max(1,Math.floor(h*.38)-j-k)
+   box(x-a,y-3-j*(h-5)/3-k*2,2*a+1,2,leaves[j])
+  }
+  box(x-1,y-h,3,2,s===3?'white':v===1?'#e7c764':leaves[2])
+ }
+ for(const rock of rocks)paintRock(rock,s===3)
+}
+let births=0,mutations=0
+$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'}
+
+let species,berries,discovery
+const dayNow=()=>1+Math.floor(time/200)
+function hunts(k){return k.hunter??(k.t===2)}
+function predator(a){return hunts(kindOf(a))}
+function role(k){return hunts(k)?'Хищник':'Травоядное'}
+function threshold(){return Number($('threshold').value)}
+function origin(t){return t===2?'🦊 От лис':'🐇 От зайцев'}
+function ancestry(k){
+ const path=[]
+ while(k){path.unshift(k.name);k=species[k.parent]}
+ return path.join(' → ')
+}
+function setLine(t){
+ lineFilter=t;focusSpecies=0;cardKey='';draw()
+}
+$('both').onclick=()=>setLine(0)
+$('foxLine').onclick=()=>setLine(2)
+$('hareLine').onclick=()=>setLine(1)
+function kindOf(a){return species[a.sid??a.t]}
+function newTree(keepWorld=false){
+ focusSpecies=0;cardKey=''
+ species=[null,{id:1,name:'Заяц',t:1,color:colors[1],diet:0,born:1},{id:2,name:'Лиса',t:2,color:colors[2],diet:0,born:1}]
+ if(!keepWorld)berries=[];discovery=''
+}
+$('threshold').oninput=()=>{$('thresholdText').textContent=$('threshold').value}
+function branch(first,second,ancestor){
+ const id=species.length,base=kindOf(ancestor)
+ const stem=['Мохо','Луно','Злато','Росо','Ине','Медо','Сине','Дымо','Бело','Янтаре','Сумрако','Листо']
+ const tail=['хвост','глаз','скок','зуб','лап','ух','нос','грив']
+ const hue=(id*137.508+250)%360
+ const name=stem[rand(stem.length)]+tail[rand(tail.length)]+' · '+(id-2)
+ const kind={id,name,parent:base.id,t:base.t,born:dayNow(),shape:((base.shape??rand(4))+1+rand(3))%4,
+  color:'hsl('+hue+' 66% 47%)',trim:'hsl('+((hue+35)%360)+' 87% 80%)',
+  diet:base.diet===0?1:(base.diet===1?2:0),stride:.88+R()*.24,range:.85+R()*.3}
+
+ kind.hunter=hunts(base)
+ kind.diet=base.diet
+ kind.stride=base.stride||1;kind.range=base.range||1
+ species.push(kind)
+ focusSpecies=kind.id
+ const firstInLine=!species.slice(3,id).some(k=>k.parent&&k.t===kind.t)
+ if(!preparing&&!disasterDemo&&firstInLine&&$('freeze').checked&&!paused){
+  lineFilter=kind.t
+  $('pause').onclick()
+ }
+ delete base.lastLitter
+ first.sid=second.sid=id
+ remember('branch','Новый вид',base.name+' → '+name+'. Основатели — №'+first.id+' и №'+second.id+'.',78)
+ first.drift=second.drift=0
+ discovery=origin(kind.t)+' · День '+dayNow()+' · '+base.name+' → '+name+' · '+role(kind)
+}
+function checkSpecies(){
+ const alive=new Map()
+ for(const a of animals())alive.set(a.sid,(alive.get(a.sid)||0)+1)
+ for(let id=1;id<species.length;id++){
+  const k=species[id]
+  if(alive.has(id)){
+   k.died=null
+   const count=alive.get(id)
+   if(count>(k.peak||0)){
+    k.peak=count
+    if(k.parent&&count>=5&&count>(journal.leading||0)){
+     journal.leading=count
+     remember('leader','Рекорд численности нового вида',k.name+' · '+count+' особей.',94)
+    }
+   }
+  }
+  else if((k.parent||eco.seen[k.t])&&!k.died){
+   k.died=dayNow()
+   if(k.parent){
+    const days=Math.max(1,k.died-k.born+1)
+    remember('extinct','Вымирание вида',k.name+' · '+role(k)+'. Пик — '+(k.peak||2)+'. Вид появился на '+k.born+'-й день. Последний представитель погиб на '+k.died+'-й.',Math.min(98,52+days*2+(k.peak||2)*2))
+   }
+  }
+ }
+}
+$('catalog').onclick=e=>{
+ const id=Number(e.target.dataset.sid)
+ const member=animals().find(a=>a.sid===id)
+ if(!member)return
+ lineFilter=0;focusSpecies=id
+ select(-1);tracked=member;followPicked(member);draw()
+ $('map').scrollIntoView({block:'start',behavior:'smooth'})
+}
+
+function spotlight(counts){
+ const allLive=species.slice(3).filter(k=>k.parent).filter(k=>counts.has(k.id)).reverse()
+ const live=allLive.filter(k=>!lineFilter||k.t===lineFilter)
+ for(const [t,id] of [[0,'both'],[1,'hareLine'],[2,'foxLine']]){
+  const el=$(id)
+  el.classList.toggle('on',lineFilter===t)
+  el.setAttribute('aria-pressed',String(lineFilter===t))
+  const n=allLive.filter(k=>!t||k.t===t).length
+  el.textContent=(t?origin(t):'Обе линии')+' · '+n
+ }
+ const current=live.find(k=>k.id===focusSpecies)||live[0]
+ focusSpecies=current?.id||0
+ const key=live.map(k=>k.id+':'+counts.get(k.id).join(',')+':'+(k.offspring||0)).join('|')+'@'+focusSpecies
+ $('summary').textContent=(demo?'Пример · ':'')+'Новые виды на карте — '+live.length
+ const history=species.slice(3).filter(k=>k.parent&&(!lineFilter||k.t===lineFilter))
+ const years=time/4000
+ const rate=years>=1?' · В среднем за игровой год — '+(history.length/years).toLocaleString('ru-RU',{maximumFractionDigits:2}):''
+ $('splitStats').textContent='Всего новых видов — '+history.length+(history.length?' · Последнее разделение на '+history.at(-1).born+'-й день':'')+rate
+ const progress=$('splitProgress')
+ progress.hidden=live.length>0
+ if(!live.length){
+  const stages=(lineFilter?[lineFilter]:[1,2]).map(t=>{
+   const last=species[t].lastLitter
+   const note=last?' · Помёт на '+last.day+'-й день — '+last.reason:''
+   return origin(t)+' · '+localFounders(t).reason+note
+  })
+  progress.textContent=stages.join('  |  ')
+ }
+ $('notice').textContent=current?ancestry(current)+' · '+(current.t===2?'Оранжевые ромбы':'Голубые кольца')+' на карте':''
+ if(cardKey===key)return
+ cardKey=key
+ const container=$('cards'),left=container.scrollLeft
+ container.innerHTML=''
+ for(const k of live){
+  const btn=document.createElement('button'),pic=document.createElement('canvas'),desc=document.createElement('span')
+  pic.width=24;pic.height=20
+  sprite(pic.getContext('2d'),k.t,12,11,false,0,k)
+  const [f,m]=counts.get(k.id)
+  btn.classList.add(k.t===2?'fox':'hare')
+  btn.title=ancestry(k)
+  desc.textContent=k.name
+  const note=document.createElement('small')
+  note.textContent=origin(k.t)+' · '+role(k)+' · Особей '+(f+m)+' · Родилось '+(k.offspring||0)
+  desc.append(note);btn.append(pic,desc);btn.classList.toggle('on',k.id===focusSpecies)
+  btn.onclick=()=>{focusSpecies=k.id;draw();$('world').scrollIntoView({block:'nearest'})}
+  container.append(btn)
+ }
+ container.scrollLeft=left
+}
+function markSpecies(){
+ const all=animals().filter(a=>kindOf(a).parent&&(!lineFilter||a.t===lineFilter))
+ c.save()
+ for(const a of all){
+  const active=a.sid===focusSpecies
+  c.beginPath()
+  if(a.t===2){
+   const r=active?13:10
+   c.moveTo(a.x,a.y-r);c.lineTo(a.x+r,a.y);c.lineTo(a.x,a.y+r);c.lineTo(a.x-r,a.y);c.closePath()
+  }else c.arc(a.x,a.y,active?10:8,0,Math.PI*2)
+  c.strokeStyle='#2a234d';c.lineWidth=active?3:2;c.stroke()
+  c.strokeStyle=a.t===2?'#ff9636':'#87edff';c.lineWidth=active?2:1;c.stroke()
+ }
+ const chosen=all.find(a=>a.sid===focusSpecies)
+ if(chosen){
+  const name=(chosen.t===2?'Лисы → ':'Зайцы → ')+kindOf(chosen).name+' · '+role(kindOf(chosen))
+  c.font='bold 9px Segoe UI, sans-serif'
+  const width=c.measureText(name).width+12
+  const x=Math.round(Math.max(1,Math.min(479-width,chosen.x-width/2))),y=Math.round(chosen.y<30?chosen.y+12:chosen.y-28)
+  c.fillStyle='#2a234d';c.fillRect(x,y,width,15)
+  c.fillStyle='#fff68c';c.fillText(name,x+6,y+11)
+ }
+ c.restore()
+}
+function showSpecies(){
+ const counts=new Map(),diets=new Map()
+ for(const a of animals()){
+  if(!counts.has(a.sid))counts.set(a.sid,[0,0])
+  counts.get(a.sid)[a.female?0:1]++
+  if(!diets.has(a.sid))diets.set(a.sid,new Set())
+  for(const i of a.adapt.recent)diets.get(a.sid).add(i)
+ }
+ spotlight(counts)
+ $('discovery').textContent=discovery||'Исходные виды — заяц и лиса'
+ const html=species.slice(1).reverse().map(k=>{
+  const [f,m]=counts.get(k.id)||[0,0]
+  const diet=(f+m)?Array.from(diets.get(k.id)).sort().map(i=>meals[i]).join(', ')||'ещё не ели':'—'
+  return '<p><i style="background:'+k.color+'"></i> '+(f+m?'<button style="padding:3px 6px" data-sid="'+k.id+'">'+k.name+'</button>':'<b>'+k.name+'</b>')+'<br>'+role(k)+(f+m?' · мутации '+(k.points||0) :'')+'<br>'+(f+m?f+' ♀ · '+m+' ♂'+(!f||!m?' · один пол':''):k.died?'Вымер · день '+k.died:'Ещё не появился')+' · '+diet+(k.parent?'<br>Появление · день '+k.born+' · Родилось '+(k.offspring||0)+'<br>'+ancestry(k):'')+'</p>'
+ }).join('')
+ if($('catalog').dataset.html!==html){$('catalog').innerHTML=html;$('catalog').dataset.html=html}
+}
+function crossBrain(first,second){
+ // Preserve the wiring of one parent. Match common neurons by position and biases separately.
+ const [base,donor]=R()<.5?[first,second]:[second,first]
+ const child=copyNetwork(base),shared=Math.min(base.h.length,donor.h.length)
+ for(let j=0;j<shared;j++){
+  if(R()<.5)child.h[j]=donor.h[j].slice()
+  for(let k=0;k<5;k++)if(R()<.5)child.o[k][j]=donor.o[k][j]
+ }
+ for(let k=0;k<5;k++)child.o[k][base.h.length]=(base.o[k].at(-1)+donor.o[k].at(-1))/2
+ const other=new Map(donor.links.map(([i,j,v])=>[i+','+j,v]))
+ for(const edge of child.links){
+  const key=edge[0]+','+edge[1]
+  if(other.has(key)&&R()<.5)edge[2]=other.get(key)
+ }
+ return child
+}
+const coatNames=['Луговой','Лесной','Болотный','Песочный','Скальный','Снежный']
+const coatColors=['#aec94a','#286438','#357c76','#eeb456','#7f8293','#f3fbff']
+function coatGene(id,parent,mate){
+ const roll=rngFor(mapSeed^Math.imul(id,0x9e3779b1))
+ if(!parent)return {coat:Math.floor(roll()*6)}
+ const donor=roll()<.5?parent:mate
+ return {coat:donor.coat,coatFrom:donor.id}
+}
+function concealed(a){return a.coat===(season()===3?5:biome(a.x,a.y))}
+function spotted(observer,target,radius){
+ let range=concealed(target)?Math.max(8,radius*.65):radius
+ if(!predator(target)){
+  if(target.life?.cover)range*=target.life.hideUntil>time?.5:.84
+  if(target.parentId&&target.age<400)range*=.8+.2*target.age/400
+  range=Math.max(8,range)
+ }
+ return distance(observer,target)<range
+}
+function coatInfo(a){
+ return coatNames[a.coat]+' окрас · '+(concealed(a)?'маскировка 35%':'без маскировки')
+}
+const coatButtons=coatNames.map((name,i)=>{
+ const b=document.createElement('button')
+ b.style.borderLeft='9px solid '+coatColors[i]
+ b.onclick=()=>{
+  const pool=animals().filter(a=>a.coat===i)
+  const a=pool[(pool.indexOf(star)+1)%pool.length]
+  if(!a)return
+  $('cinema').hidden=false
+  $('cinemaToggle').textContent='Скрыть'
+  $('cinemaToggle').setAttribute('aria-expanded','true')
+  followPicked(a);draw();$('director').scrollIntoView({block:'nearest'})
+ }
+ $('coats').append(b)
+ return b
+})
+function showCoats(){
+ const all=animals()
+ coatButtons.forEach((b,i)=>{
+  const n=all.filter(a=>a.coat===i).length
+  b.disabled=!n
+  const label=coatNames[i]+' · '+n
+  if(b.textContent!==label)b.textContent=label
+ })
+ $('hiddenCount').textContent='Маскировка действует у '+all.filter(concealed).length+' из '+all.length
+}
+const baseBody={size:100,legs:100,horns:0,fangs:0,claws:0,armor:0,ears:0}
+const anatomy={size:'Размер',legs:'Длина лап',horns:'Рога',fangs:'Клыки',claws:'Когти',armor:'Панцирь',ears:'Большие уши'}
+const bodyKeys=Object.keys(baseBody)
+function bodyGenes(id,p,m,rate){
+ const body={...baseBody}
+ if(!p)return {body}
+ const roll=rngFor(mapSeed^Math.imul(id,0x45d9f3b))
+ for(const key of bodyKeys)body[key]=(roll()<.5?p:m).body[key]
+ if(roll()*100>=rate)return {body}
+ const key=bodyKeys[Math.floor(roll()*bodyKeys.length)],old=body[key]
+ const length=key==='legs'||key==='size'
+ const min=length?60:0,max=length?160:3,step=length?20:1
+ let next=old+(roll()<.5?-step:step)
+ if(next<min||next>max)next=old-(next-old)
+ body[key]=next
+ const unit=length?'%':''
+ return {body,bodyChange:anatomy[key]+' '+old+unit+' → '+next+unit}
+}
+function buildCost(b){
+ return 1+(b.size-100)*.0035+(b.legs-100)*.0015+.035*(b.horns+b.fangs+b.claws+b.ears)+.05*b.armor
+}
+function stride(b){return 1+(b.legs-100)*.004-(b.size-100)*.0015-.055*b.armor}
+function escapeChance(h,p){
+ const a=h.body,b=p.body
+ const defense=.17*b.horns+.14*b.armor+.04*b.claws+.002*(b.size-a.size)
+ return Math.max(0,Math.min(.85,defense-.11*a.fangs-.09*a.claws))
+}
+function repelled(h,p){
+ const chance=escapeChance(h,p)
+ if(!chance||R()>=chance)return false
+ h.stunnedUntil=time+10+3*p.body.horns
+ h.action='Атака отбита';h.memory=null;h.effort=1.5
+ if(h.choice){h.choice.reward-=.6;h.choice.done=true}
+ fright(p,h,'нападение',95);fright(h,p,'отпор добычи',65)
+ moment(p,'Отбил атаку №'+h.id)
+ moment(h,'Добыча №'+p.id+' отбилась')
+ return true
+}
+function bodyText(b){
+ return ['Тело '+b.size+'%','лапы '+b.legs+'%',...bodyKeys.slice(2).filter(k=>b[k]).map(k=>anatomy[k]+' '+b[k])].join(' · ')
+}
+function anatomyArt(ctx,b,hop,t){
+ const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y-hop,w,h)}
+ const ivory='#fff3c4',dark='#442e2c',fox=t===2
+ if(b.ears){
+  const high=-5-b.ears
+  for(const x of fox?[2,4]:[1,3]){
+   rect(fox?'#ac411c':'#cc9789',x,high,1,b.ears)
+   rect(fox?'#f68a39':'#fff7e2',x,high,1,1)
+  }
+ }
+ if(b.armor){
+  for(let i=0;i<3;i++){
+   const x=-4+i*2,y=-2-b.armor-(i===1?1:0)
+   rect('#303f51',x,y,2,1+b.armor)
+   rect('#899fb0',x,y,1,b.armor)
+   rect('#d9e8e8',x,y,1,1)
+  }
+ }
+ if(b.horns){
+  for(const side of [-1,1]){
+   const x=(fox?3:2)+side*2,y=-4-b.horns
+   rect(dark,x,y,1,b.horns+2)
+   rect('#da9653',x+side,y-1,1,b.horns+1)
+   rect(ivory,x+side,y-2,1,2)
+   if(b.horns>=2)rect('#efba72',x+side*2,y,1,1)
+   if(b.horns===3)rect(ivory,x+side*2,y-1,1,1)
+  }
+ }
+ if(b.fangs){
+  const jaw=fox?4:3
+  rect(dark,jaw,1,2,b.fangs)
+  rect(ivory,jaw+1,1,1,b.fangs+1)
+  if(b.fangs>1)rect('#fffce3',jaw-1,1,1,b.fangs-1)
+ }
+ if(b.claws){
+  const y=3+Math.round((b.legs-100)/20)
+  for(const x of [-2,1]){
+   rect(dark,x,y,b.claws+1,1)
+   rect(ivory,x+1,y,b.claws,1)
+   if(b.claws===3)rect(dark,x+3,y+1,1,1)
+  }
+ }
+}
+const bodyButtons=bodyKeys.map(key=>{
+ const btn=document.createElement('button')
+ btn.onclick=()=>{
+  const pool=animals().filter(a=>a.body[key]!==baseBody[key]).sort((a,b)=>b.body[key]-a.body[key])
+  const a=pool[(pool.indexOf(star)+1)%pool.length]
+  if(!a)return
+  $('cinema').hidden=false
+  $('cinemaToggle').textContent='Скрыть'
+  $('cinemaToggle').setAttribute('aria-expanded','true')
+  followPicked(a);draw();$('director').scrollIntoView({block:'nearest'})
+ }
+ $('bodyList').append(btn)
+ return btn
+})
+function showBodies(){
+ const all=animals()
+ bodyKeys.forEach((key,i)=>{
+  const n=all.filter(a=>a.body[key]!==baseBody[key]).length
+  const label=anatomy[key]+' · '+n
+  if(bodyButtons[i].textContent!==label)bodyButtons[i].textContent=label
+  bodyButtons[i].disabled=!n
+ })
+ if(tracked)$('bodyDetail').textContent=bodyText(tracked.body)+' · Шаг '+Math.round(stride(tracked.body)*100)+'% · Расход от телосложения '+Math.round(buildCost(tracked.body)*100)+'%'+(tracked.bodyChange?' · Мутация при рождении — '+tracked.bodyChange:'')
+}
+function inherit(t,parent,mate){
+const genes={...senseGenes(serial+1,parent,mate,Number($('rate').value)),...rhythmGenes(serial+1,parent,mate,Number($('rate').value)),...coatGene(serial+1,parent,mate),...bodyGenes(serial+1,parent,mate,Number($('rate').value))}
+const swap=R()<.5
+let pace=parent?(swap?parent:mate).pace:100,sight=parent?(swap?mate:parent).sight:100
+const gen=parent?Math.max(parent.gen,mate.gen)+1:1
+let mutant=false
+if(parent){
+ births++
+ if(R()*100<Number($('rate').value)){
+  mutant=true
+  mutations++
+  if(rand(3)===0){
+   genes.originalCoat=genes.coat
+   genes.coat=(genes.coat+1+rand(5))%6
+   $('event').textContent='♦ День '+dayNow()+' · №'+(serial+1)+' · окрас изменился с «'+coatNames[genes.originalCoat]+'» на «'+coatNames[genes.coat]+'»'
+  }else{
+  const running=R()<.5, old=running?pace:sight
+  let change=(5+rand(11))*(R()<.5?-1:1)
+  if(old+change<65||old+change>145)change=-change
+  if(running)pace+=change
+  else sight+=change
+  $('event').textContent='♦ День '+(1+Math.floor(time/200))+' · '+(parent?kindOf(parent).name:t===1?'Заяц':'Лиса')+', поколение '+gen+' · '+(running?'скорость ':'обзор ')+old+'% → '+(old+change)+'%'
+  }
+ }
+}
+if(genes.bodyChange||genes.nightChange||genes.senseChange){
+ if(!mutant)mutations++
+ mutant=true
+}
+const cost=(.35+.4*(pace/100)**2+.25*(sight/100)**2)*buildCost(genes.body)
+const brain=parent?crossBrain(parent.brain,mate.brain):network()
+const beforeSize=brain.h.length,beforeLinks=brain.links.length
+const changes=parent&&R()*100<Number($('neuralRate').value)?mutateNetwork(brain):0
+if(changes){
+ neuralMutations++
+ $('event').textContent='♦ День '+(1+Math.floor(time/200))+' · '+(parent?kindOf(parent).name:t===1?'Заяц':'Лиса')+' №'+(serial+1)+' · мутация сети'+(brain.h.length>beforeSize?' · новый нейрон':brain.h.length<beforeSize?' · удалён нейрон':'')+(brain.links.length!==beforeLinks?' · связи '+signed(brain.links.length-beforeLinks):'')+(mutant?' и признака':'')
+}
+if(genes.bodyChange||genes.nightChange||genes.senseChange)$('event').textContent='♦ День '+dayNow()+' · №'+(serial+1)+' · '+[genes.bodyChange,genes.nightChange,genes.senseChange].filter(Boolean).join(' · ')
+const drift=Number(mutant)+Number(changes>0)
+if(parent){
+ const source=kindOf(parent)
+ source.points=(source.points||0)+drift
+}
+const root=t
+return {...genes,winter:winterState(),adapt:adaptation(t,parent,mate),water:parent?100:initialWater(serial+1),sid:parent?.sid??root,drift,pace,sight,gen,mutant:mutant||changes>0,cost,brain,id:++serial,parentId:parent?.id||0,otherId:mate?.id||0,female:parent?R()<.5:groups[t].filter(a=>a.sid===root&&a.female).length*2<=groups[t].filter(a=>a.sid===root).length,changes,added:brain.h.length-beforeSize,wired:brain.links.length-beforeLinks}
+}
+function showEvolution(){
+ for(let t of [1,2]){
+  const pack=groups[t],n=pack.length
+  const avg=measure=>n?Math.round(pack.reduce((s,a)=>s+measure(a),0)/n)+'%':'—'
+  const values=[n?Math.max(...pack.map(a=>a.gen)):'—',avg(a=>a.pace*stride(a.body)),avg(a=>a.sight*(1+.09*a.body.ears)),avg(a=>100*a.cost)]
+  values.forEach((v,i)=>{const cell=$('trait'+t+i);if(cell.textContent!==String(v))cell.textContent=v})
+ }
+ $('totals').textContent='Родилось с начала игры — '+births+' · Мутаций признаков — '+mutations
+}
+for(let t of [1,2])$('traits').insertAdjacentHTML('beforeend','<tr><td><i style="background:'+colors[t]+'"></i> '+names[t]+'</td>'+[0,1,2,3].map(i=>'<td id="trait'+t+i+'"></td>').join('')+'</tr>')
+
+const meals=['зелень','ягоды','добыча']
+function adaptation(t,p,m){
+ const initial=(p?predator(p):t===2)?[.06,.22,.85]:[.8,.22,0]
+ return {digest:initial.slice(),skill:initial.slice(),recent:[],alert:0,thrift:0,dry:0,search:0}
+}
+function winterState(){
+ return {fur:0,den:null,load:null,dig:0,sleep:false,used:0}
+}
+// Personal observations are plain data so a save cannot retain references to dead animals.
+function point(p){return {x:p.x,y:p.y}}
+function clamp01(v){return Math.max(0,Math.min(1,v))}
+function develop(a,mother,father){
+ if(a.life)return a.life
+ const trait=k=>mother?clamp01((mother.life[k]+father.life[k])/2+(R()-.5)*.24):R()
+ const life=a.life={home:point(a),places:[],bold:trait('bold'),curious:trait('curious'),
+  stamina:1,lastPrey:time,agenda:'search',next:0,updates:0,marks:[]}
+ // A small neural policy with a fixed feature layer and trainable action values.
+ life.policy=mother?mother.life.policy.map((row,i)=>row.map((v,j)=>(v+father.life.policy[i][j])/2)):
+  Array.from({length:6},()=>Array(10).fill(0))
+ a.winter.sleep=false;a.winter.load=null
+ if(!predator(a))a.winter.den=null
+ return life
+}
+function notePlace(a,type,p){
+ const list=a.life.places
+ let spot=list.find(q=>q.type===type&&distance(q,p)<20)
+ if(!spot){
+  if(list.length>=16)list.splice(list.findIndex(q=>q.type!=='water')<0?0:list.findIndex(q=>q.type!=='water'),1)
+  list.push(spot={...point(p),type,hits:0})
+ }
+ Object.assign(spot,point(p),{at:time,hits:Math.min(6,spot.hits+1),skip:0})
+}
+function riskAt(a,p){
+ let risk=0
+ for(const q of a.life.places)if(q.type==='risk')
+  risk+=Math.max(0,1-distance(q,p)/52)*(1-(time-q.at)/2400)*q.hits
+ return Math.max(0,risk)*(1.3-a.life.bold)
+}
+function recall(a,type){
+ let best=null,score=-Infinity
+ for(const p of a.life.places){
+  if(p.type!==type||p.skip>time)continue
+  const v=p.hits-distance(a,p)/85-(time-p.at)/900-riskAt(a,p)*(a.water<20?.1:1)
+  if(v>score){best=p;score=v}
+ }
+ return best
+}
+function exploreArea(a,wide=false){
+ const l=a.life
+ if(l.route&&distance(a,l.route)>8&&l.route.until>time)return l.route
+ let best=null,score=-Infinity
+ for(let i=0;i<12;i++){
+  const theta=R()*Math.PI*2,r=40+R()*(50+70*l.curious)
+  const p={x:a.x+Math.cos(theta)*r,y:a.y+Math.sin(theta)*r}
+  if(!free(p.x,p.y))continue
+  const v=R()*2-riskAt(a,p)-(wide?0:Math.max(0,distance(l.home,p)-75)/55)
+  if(v>score){score=v;best=p}
+ }
+ return l.route={...(best||point(l.home)),until:time+150}
+}
+function waterGoal(a){
+ // Sample nearby shoreline only. Remember a reachable drinking spot.
+ const known=recall(a,'water')
+ if(known&&distance(a,known)>3)return known
+ const radius=Math.max(vision(a),noseRange(a))
+ for(let r=5;r<=radius;r+=5)for(let i=0;i<24;i++){
+  const p={x:a.x+r*Math.cos(i*Math.PI/12),y:a.y+r*Math.sin(i*Math.PI/12)}
+  if(free(p.x,p.y)&&pond(p.x,p.y)<=1.24){notePlace(a,'water',p);return p}
+ }
+ return exploreArea(a,true)
+}
+const intentions=['food','water','rest','home','search','mate']
+const intentionNames=['Корм','Вода','Отдых','Участок','Разведка','Пара']
+function chooseGoal(a,meal){
+ const l=a.life,hunger=clamp01(1-a.e/115),thirst=1-a.water/100,fatigue=1-l.stamina
+ const mate=pairs.has(a),far=distance(a,l.home)>85
+ const context=Number(!!meal)+2*Number(!!mate)+4*Number(!!a.thirsty)+8*Number(l.stamina<.22)
+ if(l.next>time&&l.context===context)return l.agenda
+ const x=[1,hunger,thirst,fatigue,+!!meal,+!!mate,+far,l.bold,l.curious,1-activity(a)]
+ const prior=[meal?1.1+2*hunger:recall(a,'food')?1.5*hunger:-Infinity,
+  a.thirsty?1.1+thirst*2.7:-Infinity,fatigue*2.9+1-activity(a)-hunger,
+  far?1.5-l.curious*.4:-Infinity, .85+l.curious*.6+hunger*.45,mate?2.45:-Infinity]
+ const q=l.policy.map((row,i)=>prior[i]+1.5*Math.tanh(dot(row,x)))
+ const best=q.indexOf(Math.max(...q))
+ if(l.last&&$('learn').checked){
+  const old=l.last,row=l.policy[old.id]
+  const reward=(a.e-old.e)/24+(a.water-old.water)/50+(l.stamina-old.stamina)*.8+(a.bornAt>old.at?1:0)-(a.fear-old.fear)/120
+  const error=Math.max(-1,Math.min(1,reward+.65*Math.tanh(dot(l.policy[best],x))-Math.tanh(dot(row,old.x))))
+  for(let i=0;i<row.length;i++)row[i]+=error*.055*old.x[i]
+  l.updates++
+ }
+ const options=q.map((v,i)=>Number.isFinite(v)?i:-1).filter(i=>i>=0)
+ const id=a.water<23?1:a.e<24&&meal?0:$('learn').checked&&R()<.04?options[rand(options.length)]:best
+ l.last={id,x,fear:a.fear,e:a.e,water:a.water,stamina:l.stamina,at:time}
+ l.next=time+14;l.context=context
+ return l.agenda=intentions[id]
+}
+function seasonalUpdate(a){
+ const l=develop(a),w=a.winter,s=season()
+ w.fur+=Math.sign((s===2?.88:s===3?1:0)-w.fur)*Math.min(.003,Math.abs((s===2?.88:s===3?1:0)-w.fur))
+ const v=Math.hypot(a.vx,a.vy)
+ l.stamina=clamp01(l.stamina+(v<.3?.028:v<1.12?.006:-.018*(v-.85))-(sick(a)?.002:0))
+ if(time%20===a.id%20){
+  l.places=l.places.filter(p=>time-p.at<(p.type==='water'?8000:2400))
+  if(pond(a.x,a.y)<=1.24)notePlace(a,'water',a)
+  if(predator(a)&&mature(a)){
+   l.marks=l.marks.filter(p=>time-p.at<400)
+   if(distance(a,l.home)<110)l.marks.push({...point(a),at:time})
+   const stranger=groups[a.t].find(b=>b!==a&&b.life&&b.sid===a.sid&&a.female===b.female&&
+    b.id!==a.parentId&&a.id!==b.parentId&&b.life.marks.some(p=>time-p.at<400&&distance(a,p)<noseRange(a)))
+   if(stranger&&l.bold<.65){notePlace(a,'risk',a);l.route=null;l.retreat=time+45}
+  }
+ }
+ if(a.pregnancy)a.e-=.027
+ if(!predator(a)&&s===3&&a.e<75&&time%12===0){
+  const tree=nearest(a,eco.forest,10)
+  if(tree&&!(tree.browsed>time)){tree.browsed=time+95;a.e+=foodEnergy(a,0,10);learnMeal(a,0);a.water=Math.min(100,a.water+3);notePlace(a,'food',tree);a.action='Объедает зимние побеги';a.life.browseUntil=time+3}
+ }
+}
+function building(a){return predator(a)&&a.pregnancy&&!a.winter.den&&a.e>36&&!a.thirsty}
+function drawDens(){
+ for(const a of animals()){
+  const w=a.winter,d=w.den
+  if(!d)continue
+  const x=Math.round(d.x),y=Math.round(d.y)
+  c.fillStyle='#92603d';c.fillRect(x-6,y-2,13,6);c.fillRect(x-4,y-4,9,3)
+  c.fillStyle='#402c29';c.fillRect(x-4,y,9,4);c.fillRect(x-2,y-2,5,3)
+  c.fillStyle='#f9c45a'
+  for(let i=0;i<d.stock.length;i++)c.fillRect(x-5+i*2,y+5,1,2)
+  if(w.sleep){
+   c.fillStyle='#203b59';c.font='bold 9px Segoe UI';c.fillText('Zz',x-4,y-5)
+  }else if(a===tracked){
+   c.save();c.strokeStyle='#764625';c.setLineDash([3,3]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);c.stroke();c.restore()
+  }
+ }
+}
+function winterInfo(){
+ const list=animals()
+ $('winterTotals').textContent='Выводковых нор — '+list.filter(a=>a.winter.den).length+' · Беременных — '+list.filter(a=>a.pregnancy).length+' · Детёнышей — '+list.filter(a=>!mature(a)).length
+ if(!tracked)return
+ const w=tracked.winter
+ $('coat').value=Math.round(w.fur*100)
+ $('furValue').textContent=$('coat').value+'%'
+ $('storage').textContent=(w.den?'Выводковая нора':w.dig?'Копает нору':'Активен круглый год')+' · '+phase(tracked)
+}
+function adjust(a){
+ const u=a.adapt
+ const gain=a.t===2?.020:.012
+ const ease=(v,on)=>v+(on?1-v:-v)*(on?gain:.002)
+ u.thrift=ease(u.thrift,a.e<(predator(a)?43:28))
+ u.dry=ease(u.dry,a.water<43)
+ u.search=ease(u.search,!a.memory&&!a.thirsty&&!pairs.has(a))
+ u.alert=ease(u.alert,predator(a)?a.pursuing:a.alarm?.until>time)
+}
+// Count every eaten portion, even when poisoning prevents learning.
+function recordMeal(a,index){
+ const log=a.dietLog??=a.adapt.recent.slice()
+ log.push(index)
+ if(log.length>10)log.shift()
+}
+function showDiet(a,hero){
+ const log=a?.dietLog??a?.adapt.recent??[]
+ const text=hero?'heroDiet':'menu',bar=hero?'heroDietBar':'dietBar'
+ const ids=hero?['heroGrass','heroBerry','heroMeat']:['grassPart','berryPart','meatPart']
+ if(hero)$('heroFood').hidden=!a
+ $(bar).hidden=!log.length
+ if(!log.length){
+  $(text).dataset.html=''
+  $(text).textContent=a?'Рацион · Пока не ел':''
+  return
+ }
+ const raw=[0,1,2].map(i=>100*log.filter(m=>m===i).length/log.length)
+ const share=raw.map(Math.floor)
+ const order=[0,1,2].sort((a,b)=>(raw[b]-share[b])-(raw[a]-share[a]))
+ const left=100-share.reduce((sum,n)=>sum+n,0)
+ for(let i=0;i<left;i++)share[order[i]]++
+ const label=log.length===10?'Рацион · последние 10 порций':'Рацион · съедено порций — '+log.length
+ const parts=['Зелень','Ягоды','Мясо'].map((name,i)=>name+' '+share[i]+'%')
+ if(hero){
+  const html='<strong>'+label+'</strong>'+parts.map((p,i)=>'<span style="color:'+['#a5d967','#ff99ad','#ffbf70'][i]+'">'+p+'</span>').join('')
+  if($(text).dataset.html!==html||!$(text).children.length){$(text).innerHTML=html;$(text).dataset.html=html}
+ }else $(text).textContent=label+' · '+parts.join(' · ')
+ ids.forEach((id,i)=>$(id).style.width=share[i]+'%')
+}
+function digestion(a){
+ return a.adapt.digest??=(predator(a)?[.06,.22,.85]:[.8,.22,0])
+}
+function foodEnergy(a,index,amount){
+ return amount*(.78+.32*digestion(a)[index])
+}
+function learnMeal(a,index){
+ recordMeal(a,index)
+ const u=a.adapt
+ if(a.life?.nursing>time){
+  for(const young of groups[a.t]){
+   if((young.parentId===a.id||young.otherId===a.id)&&distance(a,young)<16){
+    young.adapt.skill[index]+=.045*(1-young.adapt.skill[index])
+    notePlace(young,'food',a)
+   }
+  }
+ }
+ u.recent.push(index)
+ if(u.recent.length>10)u.recent.shift()
+ const gain=a.t===2?.28:.18
+ const digest=digestion(a)
+ digest[index]+=.015*(1-digest[index])
+ u.skill=u.skill.map((v,i)=>i===index?v+gain*(1-v):v*.97)
+}
+function berryCaution(a,berry){
+ const memories=a.life.berryWarnings||[]
+ let risk=0
+ for(const m of memories){
+  const fresh=Math.max(0,1-(time-m.at)/1800)
+  const near=Math.max(0,1-distance(m,berry)/28)
+  const similar=berry.bad===m.dark?.35:.05
+  risk=Math.max(risk,fresh*m.strength*(near*.75+similar))
+ }
+ return risk
+}
+function rememberBerries(a,berry){
+ const list=(a.life.berryWarnings||[]).filter(m=>time-m.at<1800)
+ let m=nearest(berry,list,20)
+ if(!m){m={...point(berry),strength:0};list.push(m)}
+ m.strength=Math.min(1.8,m.strength*Math.max(0,1-(time-(m.at??time))/1800)+.85)
+ m.dark=!!berry.bad;m.at=time
+ a.life.berryWarnings=list.slice(-8)
+}
+function acceptableBerry(a,b){
+ if(distance(a,b)>vision(a))return false
+ const tolerance=.25+.24*a.life.bold+Math.max(0,28-a.e)/58
+ return berryCaution(a,b)<tolerance
+}
+function menuFor(a){
+ const u=a.adapt,k=kindOf(a),fox=predator(a)
+ const radius=vision(a)
+ let meal=null,food=null,index=-1,best=Infinity
+ if(a.e>(fox?130:115))return {meal,food,index}
+ function consider(list,i,base){
+  const options=list
+
+  const item=nearest(a,i===1&&a.life.berryWarnings?.length?options.filter(b=>acceptableBerry(a,b)):options,radius)
+  if(!item)return
+  const d=distance(a,item)
+  const value=base*(.55+u.skill[i])*(i===1&&a.water<50?1.6:1)
+  const score=(d+8)/value
+  if(score<best){best=score;meal=item;food=list;index=i}
+ }
+ if(fox&&(!a.parentId||a.age>=240)){
+  for(const pack of [groups[1],groups[2]]){
+   const prey=pack.filter(b=>!predator(b)&&!b.winter.sleep&&!(a.life.avoidPrey===b.id&&a.life.avoidUntil>time)&&spotted(a,b,radius))
+   consider(prey,2,1.55)
+  }
+  if(meal)food=groups[meal.t]
+ }
+ const fallback=fox&&(time-develop(a).lastPrey>150||a.e<48)
+ consider(berries,1,fallback?1.8:k.diet===2?2:k.diet===1?1.3:1)
+ if(!fox)consider(groups[0],0,fox?.31:k.diet===2?.55:1)
+ return {meal,food,index}
+}
+const initialFoxes=6
+function firstFox(x,y){
+ const fox=spawn(2,x,y)
+ if(fox){fox.cool=120;fox.e=90;fox.water=95}
+}
+function initialWater(id){return 60+(id*17)%41}
+function spawn(t,x,y,parent,mate){
+if(groups[t].length>=[260,140,38][t])return
+if(x===undefined){do{x=rand(480);y=rand(320)}while(!free(x,y))}
+if(free(x,y)){
+ const a={x,y,e:(parent?predator(parent):t===2)?74:48,angle:R()*6.28,age:0,cool:0,t,vx:0,vy:0,action:"Осматривается",...(t?inherit(t,parent,mate):{})}
+ if(t){
+  develop(a,parent,mate)
+  if(parent){a.e=32;a.life.home=point(parent.winter.den||parent)}
+  else a.cool=500
+ }
+ groups[t].push(a);return a
+}
+}
+function sample(){
+historyData.push(groups.map(a=>a.length));if(historyData.length>121)historyData.shift()
+g.clearRect(0,0,520,240);let max=Math.max(20,...historyData.flat())
+for(let j=0;j<4;j++){g.fillStyle='#e2e6d8';g.fillRect(0,12+j*70,520,2)}
+colors.forEach((color,t)=>{g.strokeStyle=color;g.lineWidth=5;g.beginPath();historyData.forEach((v,i)=>g.lineTo(i*4.3,222-v[t]*210/max));g.stroke()})
+}
+let extinct=[null,null,null],family='',pairs=new Map()
+let eco,soil,border
+function terrainBase(){
+ soil=terrain.map(v=>v===1?0:v)
+ border=trees.filter(t=>!t.living)
+}
+function canopy(){
+ terrain.set(soil)
+ woods=[]
+ for(const t of eco.forest){
+  if(t.age<240)continue
+  woods.push(t)
+  for(let y=Math.max(0,(t.y>>2)-4);y<=Math.min(79,(t.y>>2)+4);y++)
+   for(let x=Math.max(0,(t.x>>2)-4);x<=Math.min(119,(t.x>>2)+4);x++)
+    if(soil[y*120+x]===0&&(4*x-t.x)**2+(4*y-t.y)**2<225)terrain[y*120+x]=1
+ }
+ trees=border.concat(woods).sort((a,b)=>a.y-b.y)
+ landscape()
+}
+function startEco(empty){
+ const roll=rngFor(mapSeed+4921)
+ eco={grass:[],bushes:[],forest:empty?[]:trees.filter(t=>t.living).map(t=>({...t,age:300+Math.floor(roll()*4100)})),empty,auto:!demo||originDemo,absent:[0,0,0],seen:[false,!empty,!empty],message:'',seed:mapSeed}
+ if(!empty){
+  for(const p of groups[0])p.life=120+Math.floor(roll()*550)
+  for(const b of berries)plantBush(b)
+ }
+ canopy()
+}
+function plantBush(b){
+ eco.bushes.push({x:b.x,y:b.y,bad:b.bad,age:140,next:320})
+ b.life=125
+}
+function ecology(){
+ const roll=()=>((eco.seed=(Math.imul(1664525,eco.seed)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[Math.floor(roll()*a.length)]
+ const growth=[1.2,1,.75,.22][season()]*(climate.type===4?.4:climate.type===1?1.45:1)
+ const dt=10*growth
+ function site(parent,range){
+  for(let i=0;i<8;i++){
+   const angle=roll()*Math.PI*2,r=10+roll()*range
+   const x=Math.round(parent?parent.x+r*Math.cos(angle):16+roll()*447)
+   const y=Math.round(parent?parent.y+r*Math.sin(angle):16+roll()*287)
+   if(free(x,y))return {x,y}
+  }
+ }
+ for(const list of [groups[0],berries]){
+  for(let i=list.length-1;i>=0;i--){
+   const p=list[i]
+   p.life=(p.life??(p.berry?140:600))-(climate.type===4?15:10)
+   if(p.life<=0)list.splice(i,1)
+  }
+ }
+ for(let i=eco.grass.length-1;i>=0;i--){
+  const p=eco.grass[i]
+  p.age+=dt*(biome(p.x,p.y)===1?.6:1)
+  if(p.age>=48){
+   if(groups[0].length<260)groups[0].push({x:p.x,y:p.y,life:440+Math.floor(roll()*320)})
+   eco.grass.splice(i,1)
+  }
+ }
+ const count=groups[0].length+eco.grass.length
+ const seeds=dt*.94*(1-count/260)
+ for(let i=0;i<Math.floor(seeds+roll());i++){
+  const p=site(roll()<.68?pick(groups[0]):null,32)
+  if(p&&!nearest(p,groups[0],5)&&!nearest(p,eco.grass,5))eco.grass.push({...p,age:0})
+ }
+ for(let i=eco.bushes.length-1;i>=0;i--){
+  const b=eco.bushes[i]
+  b.age+=dt
+  if(b.age>1600){eco.bushes.splice(i,1);continue}
+  if(b.age>=b.next&&berries.length<260&&!nearest(b,berries,3)){
+   berries.push({x:b.x,y:b.y,bad:b.bad,berry:true,life:130})
+   b.next=b.age+155+roll()*75
+  }
+ }
+ const limit=60
+ if(eco.bushes.length<limit&&roll()<dt*.13){
+  const parent=roll()<.6?pick(eco.bushes.filter(b=>b.age>140)):null
+  const p=site(parent,45)
+  if(p&&!nearest(p,eco.bushes,10))eco.bushes.push({...p,bad:parent?parent.bad:roll()<.13,age:0,next:115})
+ }
+ let changed=false
+ for(const t of eco.forest){
+  const was=t.age
+  t.age+=dt
+  if(was<240&&t.age>=240||t.age>=6200)changed=true
+ }
+ if(changed){eco.forest=eco.forest.filter(t=>t.age<6200);canopy()}
+ if(eco.forest.length<245&&roll()<dt*.055){
+  const p=site(roll()<.9?pick(woods):null,19)
+  if(p&&soil[(p.y>>2)*120+(p.x>>2)]===0&&!nearest(p,eco.forest,14))
+   eco.forest.push({...p,h:11+Math.floor(roll()*8),v:Math.floor(roll()*3),age:0})
+ }
+ if(!eco.auto)return
+ // An open boundary with seasonal dispersal. No population rescue timer.
+ for(const t of [1,2]){
+  const side=Math.floor(roll()*4),horizontal=side<2
+  const p=horizontal?{x:16+roll()*448,y:side?304:18}:{x:side===2?16:464,y:18+roll()*284}
+  if(!free(p.x,p.y))continue
+  const forage=t===1?nearest(p,groups[0],95):nearest(p,groups[1],125)
+  const preySupply=Math.min(1,groups[1].length/Math.max(12,3*groups[2].length))
+  if(!forage||roll()>(t===1?.043:.016*preySupply)*(season()===2?1.6:1))continue
+  const migrant=spawn(t,p.x,p.y)
+  if(!migrant)continue
+  migrant.female=roll()<.5
+  migrant.life.home=point(migrant)
+  migrant.life.route=null
+  migrant.immigrant=true;eco.seen[t]=true
+  eco.arrivals=(eco.arrivals||0)+1
+  eco.message='День '+dayNow()+' · '+kindOf(migrant).name+' №'+migrant.id+' пришёл с края поляны'
+  firstEvent('migration','Первая миграция за год',kindOf(migrant).name+' №'+migrant.id+' на краю поляны.',25)
+ }
+}
+function drawFlora(){
+ for(const p of eco.grass){
+  c.fillStyle=p.age<24?'#7b9637':'#4c8732';c.fillRect(p.x,p.y-2,2,3)
+  if(p.age>=24)c.fillRect(p.x-2,p.y-3,2,2)
+ }
+ for(const b of eco.bushes){
+  const r=b.age<50?2:4
+  c.fillStyle=b.age>1460?'#97683b':'#27673e';c.fillRect(b.x-r,b.y-2,r*2,5)
+  c.fillStyle='#78a646';c.fillRect(b.x-r+1,b.y-4,r,3)
+  if(b.age>b.next-40){c.fillStyle='#fff4c4';c.fillRect(b.x+1,b.y-3,2,2)}
+ }
+ for(const t of eco.forest)if(t.age<240){
+  const h=3+Math.floor(t.age/30)
+  c.fillStyle='#795538';c.fillRect(t.x,t.y-h,2,h)
+  c.fillStyle='#377340';c.fillRect(t.x-2,t.y-h,6,4)
+  c.fillStyle='#87b84c';c.fillRect(t.x-1,t.y-h-2,4,3)
+ }
+ $('plantStats').textContent='Ростки '+eco.grass.length+' · Кусты '+eco.bushes.length+' · Саженцы '+(eco.forest.length-woods.length)
+ $('treeCount').textContent=woods.length
+ if($('autoLife').checked!==eco.auto)$('autoLife').checked=eco.auto
+ $('originStatus').textContent=eco.auto?'Пришло животных — '+(eco.arrivals||0)+' · '+(eco.message||'Границы открыты'):'Миграция отключена'
+}
+function reset(empty=false,keepWorld=false){
+ dragging=null;ignoreClick=false;setZoom(1)
+ star=null;pinned=false;recentStars=[]
+ const grass=keepWorld?groups[0]:[]
+ if(keepWorld){
+  climate.offset=worldTime()
+  climate.until=Math.max(0,climate.until-time)
+  const scars=hazards.scars.map(s=>({...s,end:s.end-time}))
+  hazards={...emptyHazards(),scars}
+  Object.assign(eco,{remains:[],empty:false,absent:[0,0,0],isolated:[0,0,0],lineWait:[0,0,0],seen:[false,true,true],message:''})
+ }else{
+  climate={type:0,until:200,manual:-1}
+  hazards=emptyHazards()
+ }
+ $('weather').value=climate.manual
+ time=0;lineFilter=foxDemo?2:0
+ newTree(keepWorld);extinct=[null,null,null];family='';pairs.clear()
+ serial=neuralMutations=births=mutations=0;stats=newStats();trails=[];historyData=[]
+ select(selected);$('event').textContent='Пока мутаций нет'
+ groups=[grass,[],[]]
+ if(!keepWorld){
+  const next=1+rand(2147483646)
+  generateMap(next===mapSeed?1+next%2147483646:next)
+  if(!empty)for(let i=0;i<100;i++)spawn(0)
+ }
+ if(!empty){
+  for(let i=0;i<24;i++)spawn(1)
+  for(let i=0;i<initialFoxes;i++)firstFox()
+ }
+ if(!keepWorld)startEco(empty)
+ sample();journal=newJournal()
+}
+function nearest(a,list,r){
+let best=null,d=r*r
+for(let b of list){let v=(a.x-b.x)**2+(a.y-b.y)**2;if(v<d){d=v;best=b}}
+return best
+}
+
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const vision=a=>lightSight(a)*(1+.09*a.body.ears)*(predator(a)?75:55)*a.sight/100*(kindOf(a).range||1)*(1+.25*a.adapt.search)*(climate.type===3?.52:storm()?.72:1)*(biome(a.x,a.y)===1?.83:1)
+
+// Individual on-policy SARSA. One transition spans up to eight ticks.
+const tactics=['Прямой ход','Рывок','Экономный шаг','Обход слева','Обход справа']
+const key='meadow.individual.v2'
+const clip=(v,m)=>Math.max(-m,Math.min(m,v))
+const weights=(n,k)=>Array.from({length:n},()=>Array.from({length:k},()=>R()*.32-.16))
+function counters(){return {updates:0,decisions:0,rewards:[]}}
+function newStats(){return [null,counters(),counters()]}
+let stats=newStats(),serial=0,neuralMutations=0
+$('neuralRate').oninput=()=>{$('neuralPercent').textContent=$('neuralRate').value+'%'}
+const inputCount=13
+function network(){return {h:weights(16,inputCount),o:weights(5,17),grown:Array(16).fill(false),links:[],updates:0,decisions:0}}
+function copyNetwork(n){
+ return {grown:n.grown.slice(),h:n.h.map(row=>row.slice()),o:n.o.map(row=>row.slice()),links:(n.links||[]).map(edge=>edge.slice()),updates:0,decisions:0}
+}
+
+
+function totalWeights(n){return (inputCount+5)*n.h.length+5+n.links.length}
+
+function signed(v){return v>0?'+'+v:String(v)}
+function addUnit(n){
+ n.h.push(weights(1,inputCount)[0])
+ n.grown.push(true)
+ for(const row of n.o)row.splice(-1,0,(R()-.5)*.12)
+}
+function removeUnit(n,index){
+ n.h.splice(index,1)
+ n.grown.splice(index,1)
+ for(const row of n.o)row.splice(index,1)
+ n.links=n.links.filter(([i,j])=>i!==index&&j!==index)
+ for(const edge of n.links){
+  if(edge[0]>index)edge[0]--
+  if(edge[1]>index)edge[1]--
+ }
+}
+function addLink(n,toNew=false){
+ const size=n.h.length
+ if(n.links.length>=size*(size-1)/2)return
+ // Try a random pair, then scan only as far as the first unused edge.
+ let j=toNew?size-1:1+rand(size-1),i=rand(j)
+ const used=new Set(n.links.map(([a,b])=>a+','+b))
+ while(used.has(i+','+j)){
+  if(++i===j){i=0;if(++j===size)j=1}
+ }
+ const pos=n.links.findIndex(e=>e[1]>j)
+ n.links.splice(pos<0?n.links.length:pos,0,[i,j,(R()<.5?-1:1)*(.08+R()*.22)])
+}
+function mutateNetwork(n){
+ const roll=R()
+ if(roll<.45||!n.h.length){
+  addUnit(n)
+  addLink(n,true)
+ }else if(roll<.70){
+  removeUnit(n,rand(n.h.length))
+ }else if(roll<.88||!n.links.length){
+  addLink(n)
+ }else{
+  n.links.splice(rand(n.links.length),1)
+ }
+ const count=totalWeights(n),indices=new Set()
+ while(indices.size<Math.min(14,count))indices.add(rand(count))
+ for(let index of indices){
+  let row,col
+  const width=n.h.length+1
+  if(index<n.h.length*inputCount){
+   row=n.h[Math.floor(index/inputCount)];col=index%inputCount
+  }else{
+   index-=n.h.length*inputCount
+   if(index<5*width){row=n.o[Math.floor(index/width)];col=index%width}
+   else{row=n.links[index-5*width];col=2}
+  }
+  let change=(R()<.5?-1:1)*(.03+R()*.15)
+  if(Math.abs(row[col]+change)>3)change=-change
+  row[col]+=change
+ }
+ return indices.size
+}
+function save(){
+ if(demo){$('saveState').textContent='Пример без сохранения';return}
+ try{
+  const state={splitInterval:4000,journal,trails,eco,hazards,mapSeed,climate,species,berries,discovery,threshold:$('threshold').value,extinct,family,groups,stats,time,serial,neuralMutations,historyData,births,mutations,event:$('event').textContent,
+    rate:$('rate').value,neuralRate:$('neuralRate').value,learning:$('learn').checked}
+  localStorage.setItem(key,JSON.stringify(state))
+  $('saveState').textContent='Поляна и сети сохранены в браузере'
+ }catch{$('saveState').textContent='Сохранение недоступно. Опыт остаётся во вкладке'}
+}
+function migrateLineages(b){
+ if(b.groups.length<=3)return
+ // Old species IDs are interleaved. Renumber both parents and living descendants.
+ const ids=new Map(),kept=[null],removed=[]
+ for(const k of b.species.slice(1)){
+  if(k.t>2){removed.push(k.name);continue}
+  ids.set(k.id,kept.length)
+  kept.push(k)
+ }
+ for(const k of kept.slice(1)){
+  k.id=ids.get(k.id)
+  if(k.parent)k.parent=ids.get(k.parent)
+ }
+ b.species=kept
+ for(const list of [b.groups,b.stats,b.extinct,b.eco?.absent,b.eco?.seen,...b.historyData])if(list)list.length=3
+ const living=b.groups[1].concat(b.groups[2])
+ const present=new Set(living.map(a=>a.id))
+ b.trails=(b.trails||[]).filter(p=>present.has(p.id))
+ for(const a of living){
+  a.sid=ids.get(a.sid)||a.t
+  if(a.track&&!present.has(a.track.id)){a.track=null;a.sniffing=false}
+  if(!present.has(a.heardId))a.heardUntil=0
+ }
+ const outdated=text=>removed.some(name=>text?.includes(name))
+ if(outdated(b.family))b.family=''
+ if(outdated(b.discovery))b.discovery=''
+ if(outdated(b.event))b.event='Поляна обновлена'
+ const j=b.journal
+ if(!j)return
+ j.migrated=true
+ j.events=j.events.filter(e=>!outdated(e.detail)&&!['diet3','origin','return','drop','rebound','collapse'].includes(e.tag))
+ if(j.leader&&outdated(j.leader.detail)){delete j.leader;j.leading=0}
+ j.series=j.series.map(row=>row.slice(0,3))
+ j.had=!!living.length;j.total=j.lastDay=j.peak=living.length;j.peakAt=b.time
+ for(const [tick,hares,foxes] of j.series){
+  if(hares+foxes>j.peak){j.peak=hares+foxes;j.peakAt=tick}
+ }
+ j.first=j.peak>0
+}
+function restore(){
+ const valid=(matrix,n,k)=>matrix.length===n&&matrix.every(row=>row.length===k&&row.every(Number.isFinite))
+ const model=n=>{
+  n.links??=[]
+  for(const row of n.h)if(row.length===12)row.push(0)
+  n.grown??=n.h.map((_,i)=>i>=16)
+  return n.grown.length===n.h.length&&valid(n.h,n.h.length,inputCount)&&valid(n.o,5,n.h.length+1)
+   &&n.links.every(([i,j,v],k)=>Number.isInteger(i)&&Number.isInteger(j)&&i>=0&&i<j&&j<n.h.length&&Number.isFinite(v)&&(!k||n.links[k-1][1]<=j))
+ }
+ try{
+  const b=JSON.parse(localStorage.getItem(key))
+  if(!b){
+   const old=JSON.parse(localStorage.getItem('meadow.sarsa.v1'))
+   if(old&&[1,2].every(t=>model(old[t])))for(const t of [1,2])for(const a of groups[t])a.brain=copyNetwork(old[t])
+   return
+  }
+  if(![1,2].every(t=>b.groups[t].every(a=>model(a.brain))&&Array.isArray(b.stats[t].rewards)))return
+  migrateLineages(b)
+  ;({groups,stats,time,serial,neuralMutations,historyData,births,mutations}=b)
+  trails=b.trails||[]
+  hazards=b.hazards||emptyHazards()
+  hazards.events??=hazards.active?[hazards.active]:[]
+  delete hazards.active
+  if(b.social)for(const a of animals()){
+   for(const key of ['pack','isolated','dissent','guardUntil','helpUntil','merit','retreat','wound','repelled','fleeFrom','avoid'])delete a[key]
+   if(!a.winter?.sleep)a.action='Осматривается'
+  }
+  climate=b.climate||{type:0,until:time+200,manual:-1}
+  generateMap(b.mapSeed??0)
+  $('weather').value=climate.manual
+  if(b.species){
+   species=b.species
+   for(let i=1;i<species.length;i++){
+    const k=species[i]
+    if(k.nextSplit&&b.splitInterval==null)k.nextSplit=Math.max(0,k.nextSplit-4000)
+    k.id=i
+    k.name=String(k.name).replace(/[^а-яёА-ЯЁ0-9 ·]/g,'')
+    if(!/^(#[0-9a-f]{6}|hsl\([0-9.]+ [0-9]+% [0-9]+%\))$/i.test(k.color))k.color='#6754ab'
+   }
+   berries=b.berries;discovery=b.discovery
+  }
+  if(b.eco){eco=b.eco;canopy()}else startEco(false)
+  for(const k of species.slice(1))k.points??=animals().filter(a=>a.sid===k.id).reduce((sum,a)=>sum+(a.drift||0),0)
+  $('threshold').value=b.threshold||4;$('threshold').oninput()
+  for(const a of animals()){a.hearing??=1;a.smell??=1;if(a.track&&!a.track.id)a.track=null;a.rhythm??=0;a.eyes??=0;a.fear??=0;a.body??={...baseBody};a.sid??=a.t;if(!Number.isInteger(a.coat)||!coatColors[a.coat])a.coat=coatGene(a.id).coat;a.winter??=winterState();a.adapt??=adaptation(a.t);a.drift??=0;a.water??=initialWater(a.id);if(a.choice?.x.length===12)a.choice=null}
+  for(const a of groups.flat().concat(berries)){
+   if(free(a.x,a.y))continue
+   const x=a.x|0,y=a.y|0
+   for(let r=1;r<480;r++)if(free(x+r,y)||free(x-r,y)){
+    a.x=free(x+r,y)?x+r:x-r;a.y=y;break
+   }
+  }
+  extinct=b.extinct||[null,null,null];family=b.family||''
+  for(const t of [1,2])groups[t].forEach((a,i)=>{a.female??=i%2===0})
+  $('event').textContent=b.event
+  $('rate').value=b.rate;$('rate').oninput()
+  $('neuralRate').value=b.neuralRate;$('neuralRate').oninput()
+  $('learn').checked=b.learning
+  for(const a of animals()){
+   develop(a)
+   if(a.avoidsPoison){
+    a.life.berryWarnings??=[{...point(a),at:time,dark:true,strength:.5}]
+    delete a.avoidsPoison
+   }
+  }
+  // Older saves recorded only a scalar distance for derived species.
+  for(const k of species.slice(3)){
+   if(k.founderTraits)continue
+   const profiles=groups[k.t].filter(a=>a.sid===k.id).map(speciationTraits)
+   if(profiles.length)k.founderTraits=meanSpeciationTraits(profiles)
+  }
+  historyData.pop();sample();journal=b.journal||newJournal();upgradeJournal();$('interval').value=journal.interval
+  $('saveState').textContent='Поляна и сети восстановлены'
+ }catch{}
+}
+if(typeof window!=='undefined')window.addEventListener('pagehide',save)
+function clearChoices(){
+ for(const a of groups[1].concat(groups[2])){a.choice=null;a.effort=1}
+}
+$('learn').onchange=()=>{clearChoices();draw()}
+$('forget').onclick=()=>{
+ if(!confirm('Сбросить обученные веса и статистику обоих видов? Животные останутся на поляне.'))return
+ stats=newStats()
+ for(const a of groups[1].concat(groups[2])){a.brain=network();a.added=a.wired=a.changes=0}
+ clearChoices();save();draw()
+}
+function showLearning(){
+ $('neuralCount').textContent='Мутаций сети — '+neuralMutations
+ for(const t of [1,2]){
+  const n=stats[t],r=n.rewards
+  $('d'+t).textContent=n.decisions
+  $('u'+t).textContent=n.updates
+  $('r'+t).textContent=r.length?(r.reduce((x,y)=>x+y,0)/r.length).toFixed(3):'—'
+ }
+}
+function dot(w,x){let v=0;for(let i=0;i<w.length;i++)v+=w[i]*x[i];return v}
+function predict(n,x){
+ const h=[]
+ let k=0
+ for(let j=0;j<n.h.length;j++){
+  let z=dot(n.h[j],x)
+  while(k<n.links.length&&n.links[k][1]===j){
+   const [i,,weight]=n.links[k++]
+   z+=h[i]*weight
+  }
+  h.push(Math.tanh(z))
+ }
+ h.push(1)
+ return {h,q:n.o.map(row=>dot(row,h))}
+}
+function finish(a,next=0,bonus=0){
+ const p=a.choice
+ if(!p)return
+ const n=a.brain,reward=p.reward+bonus
+ const r=stats[a.t].rewards;r.push(reward);if(r.length>200)r.shift()
+ a.choice=null
+ if(!$('learn').checked)return
+
+ const memory=replays.get(n)||[]
+ const example={x:p.x,id:p.id,target:reward+.87*clip(next,5)}
+ train(n,example,.008)
+ // Rehearse a sample of distinct past decisions, without sharing experiences.
+ const count=Math.min(4,memory.length)
+ for(let i=0;i<count;i++){
+  const j=i+rand(memory.length-i)
+  ;[memory[i],memory[j]]=[memory[j],memory[i]]
+  train(n,memory[i],.003)
+ }
+ memory.push(example)
+ if(memory.length>48)memory.splice(rand(48),1)
+ replays.set(n,memory)
+ n.updates+=1+count;stats[a.t].updates+=1+count
+}
+const replays=new WeakMap()
+function train(n,p,rate){
+ const {h,q}=predict(n,p.x),out=n.o[p.id]
+ const delta=rate*clip(p.target-q[p.id],2)
+ const errors=out.map(w=>delta*w)
+ let k=n.links.length-1
+ for(let j=n.h.length-1;j>=0;j--){
+  const grad=clip(errors[j]*(1-h[j]*h[j]),.04),row=n.h[j]
+  while(k>=0&&n.links[k][1]===j){
+   const edge=n.links[k--],i=edge[0]
+   errors[i]+=grad*edge[2]
+   edge[2]=clip(edge[2]+grad*h[i],3)
+  }
+  for(let i=0;i<row.length;i++)row[i]=clip(row[i]+grad*p.x[i],3)
+ }
+ for(let j=0;j<h.length;j++)out[j]=clip(out[j]+delta*h[j],3)
+}
+function maneuver(a,meal,danger,goal,heading){
+ const n=a.brain,mode=danger?2:a.toWater?3:meal?1:0
+ const p=a.choice
+ if(p&&(p.mode!==mode||time-p.start>=8||p.done)){
+  if(p.mode===2&&!danger)p.reward+=.45
+  if(p.mode===0&&meal&&!danger)p.reward+=.18
+ }
+ if(!p||p.mode!==mode||time-p.start>=8||p.done){
+  const clear=turn=>free(a.x+Math.cos(heading+turn)*15,a.y+Math.sin(heading+turn)*15)?1:-1
+  const x=[1,a.e/(predator(a)?90:60)-1,Number(!!meal),Number(!!danger),Number(!!a.alarm),
+   Math.min(1,distance(a,goal)/70),clear(0),clear(-.7),clear(.7),(a.pace-100)/45,(a.sight-100)/45,Number(!!a.memory),1-a.water/100]
+  const {h,q}=predict(n,x)
+  // Capture the exact forward pass before SARSA updates the preceding action.
+  const snapshot={h,q,w:copyNetwork(n),previous:p?.reward}
+  const epsilon=.04+.18*Math.exp(-n.decisions/100)
+  const explore=$('learn').checked&&R()<epsilon
+  const id=explore?rand(5):q.indexOf(Math.max(...q))
+  finish(a,q[id])
+  a.choice={x,id,mode,start:time,reward:0,explore}
+  snapshots.set(a.choice,snapshot)
+  n.decisions++;stats[a.t].decisions++
+ }
+ return a.choice.id
+}
+// One existing 200-tick day runs from 05:00 to 05:00.
+function darkness(){
+ const t=worldTime()%200
+ return t<25?1-t/25:t<100?0:Math.min(1,(t-100)/25)
+}
+function senseGenes(id,p,m,rate){
+ const roll=rngFor(mapSeed^Math.imul(id,0x293d47af))
+ const g={hearing:1,smell:1}
+ if(!p)return g
+ for(const key of ['hearing','smell']){
+  const old=(roll()<.5?p:m)[key]
+  g[key]=old
+  if(roll()*100<rate*.5){
+   g[key]=old===0?1:old===4?3:old+(roll()<.5?-1:1)
+   g.senseChange=(g.senseChange?g.senseChange+' · ':'')+(key==='hearing'?'Слух':'Обоняние')+' '+old+' → '+g[key]
+  }
+ }
+ return g
+}
+function earRange(a){return (19+8*a.hearing)*(1+.09*a.body.ears)*(storm()?.56:climate.type===1?.8:1)}
+function noseRange(a){return (16+10*a.smell)*(storm()?.6:climate.type===1?.75:1)}
+function hears(a,f){
+ const speed=Math.hypot(f.vx,f.vy)
+ if(speed<.35||f.winter.sleep)return false
+ const approaching=(a.x-f.x)*f.vx+(a.y-f.y)*f.vy>0
+ return distance(a,f)<earRange(a)*Math.min(1.3,speed*.78)*(approaching?1:.45)
+}
+function followScent(a){
+ const range=noseRange(a),life=40+20*a.smell
+ let best=null,score=0
+ for(let i=trails.length-1;i>=0;i--){
+  const p=trails[i],age=time-p.tick
+  if(age>life||p.tick<=(a.lastTrack??-1))break
+  const d=distance(a,p)
+  if(d<5||d>range)continue
+  const strength=1-age/life-d/(range*1.6)
+  if(strength>score){best=p;score=strength}
+ }
+ if(best){a.track=best;a.lastTrack=best.tick}
+ if(a.track&&(distance(a,a.track)<5||time-a.track.tick>life))a.track=null
+ return a.track
+}
+function sensesText(a){
+ const cue=a.heardUntil>time?' · Слышит шаги №'+a.heardId:a.sniffing&&a.track?' · Чует след №'+a.track.id:''
+ return 'Слух '+a.hearing+'/4 · Обоняние '+a.smell+'/4'+cue
+}
+function drawSenses(){
+ const a=star||tracked
+ if(!a||!$('senseMap').checked||!groups[a.t].includes(a))return
+ c.save()
+ for(const [r,color] of [[earRange(a),'#8af5ff'],[noseRange(a),'#ffce83']]){
+  c.beginPath();c.arc(a.x,a.y,r,0,Math.PI*2);c.strokeStyle=color;c.setLineDash([3,3]);c.stroke()
+ }
+ for(const p of trails){
+  if(time-p.tick>40+20*a.smell)continue
+  c.globalAlpha=.9*(1-(time-p.tick)/130)
+  c.fillStyle=p.id===a.track?.id?'#ff8b22':'#fff3b0'
+  c.fillRect(p.x-1,p.y-1,2,2)
+ }
+ c.restore()
+}
+function rhythmGenes(id,p,m,rate){
+ const roll=rngFor(mapSeed^Math.imul(id,0x71a44a91))
+ const genes={rhythm:0,eyes:0,fear:0}
+ if(!p)return genes
+ for(const k of ['rhythm','eyes']){
+  const old=(roll()<.5?p:m)[k]
+  genes[k]=old
+  if(roll()*100<rate*.6){
+   genes[k]=old===0?1:old===3?2:old+(roll()<.5?-1:1)
+   genes.nightChange=(genes.nightChange?genes.nightChange+' · ':'')+(k==='eyes'?'Ночное зрение':'Ночная активность')+' '+old+' → '+genes[k]
+  }
+ }
+ return genes
+}
+const nocturnal=a=>a.rhythm>=2
+const rhythmName=a=>['Дневной','Сумеречный','Ночной','Строго ночной'][a.rhythm]
+function lightSight(a){
+ const dark=darkness()
+ return (1-dark)*(1-.025*a.eyes)+dark*(.46+.18*a.eyes)
+}
+function activity(a){
+ const dark=darkness()
+ return a.rhythm===1?1-Math.abs(2*dark-1)*.52:nocturnal(a)?dark:1-dark
+}
+function dozing(a){
+ return activity(a)<.16&&a.e>43&&a.water>40&&a.fear<15&&!a.thirsty&&!a.winter.load&&!building(a)&&
+  (time+17*a.id)%60<(a.rhythm===3?32:17)
+}
+function fright(a,source,reason,level){
+ if(level<a.fear&&a.alarm?.until>time+76)return
+ a.fear=Math.max(a.fear,level)
+ a.scare=reason
+ a.alarm={x:source.x,y:source.y,until:time+90}
+}
+function animalMood(a){
+ return rhythmName(a)+' · Ночное зрение '+a.eyes+'/3 · Страх '+Math.ceil(a.fear)+'%'+(a.fear&&a.scare?' ('+a.scare+')':'')
+}
+function sky(){
+ const t=worldTime()%200,dark=darkness()
+ const mins=(300+Math.floor(t*7.2))%1440
+ const phase=t<25?'Рассвет':t<100?'День':t<125?'Закат':'Ночь'
+ $('day').textContent='Сутки '+dayNow()+' · '+phase+' '+String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')
+ $('day').style.background=dark>.65?'#243957':dark>.05?'#ffe1b6':'#e2ecdc'
+ $('day').style.color=dark>.65?'#f7f5de':'#273f33'
+ if(!dark)return
+ c.save()
+ c.fillStyle='#ff9945';c.globalAlpha=.22*Math.sin(dark*Math.PI);c.fillRect(0,0,480,320)
+ c.fillStyle='#0c1749';c.globalAlpha=.55*dark;c.fillRect(0,0,480,320)
+ if(!storm()&&climate.type!==1){
+  for(let i=0;i<32;i++){
+   const x=(i*167+Math.round(3*Math.sin(time*.06+i)))%480,y=(i*71+Math.round(3*Math.cos(time*.05+i)))%320
+   if(biome(x,y)>2||pond(x,y)<1.1)continue
+   c.globalAlpha=dark*dark*(.5+.45*Math.sin(time*.14+i*4))
+   c.fillStyle='#f9ff8c';c.fillRect(x,y,2,2)
+  }
+ }
+ c.restore()
+}
+function nightPanel(){
+ const all=animals(),night=all.filter(nocturnal)
+ $('nightWatch').disabled=!night.length
+ $('nightWatch').textContent='☾ Ночные · '+night.length
+ $('fearWatch').disabled=!all.some(a=>a.fear>=35)
+ $('fearWatch').textContent='Испуганы · '+all.filter(a=>a.fear>=35).length
+ if(tracked)$('mood').textContent=sensesText(tracked)+(tracked.senseChange?' · '+tracked.senseChange:'')+' · '+animalMood(tracked)+' · Дальность зрения '+Math.round(vision(tracked))+' пикс.'+(tracked.nightChange?' · При рождении — '+tracked.nightChange:'')
+ c.save()
+ for(const a of all){
+  if(a.winter.sleep)continue
+  const x=Math.round(a.x),y=Math.round(a.y)
+  if(darkness()>.6&&a.eyes>=2){
+   c.fillStyle='#e2ff86';c.fillRect(x+(Math.cos(a.angle)<0?-1:1)*Math.round((a.t===2?4:3)*a.body.size/100),y-(a.t===2?1:0),1,1)
+  }
+  if(a.fear>=55){
+   c.fillStyle='#7d291d';c.fillRect(x-2,y-17,5,9)
+   c.fillStyle='#ffde89';c.fillRect(x,y-16,1,4);c.fillRect(x,y-11,1,1)
+  }
+ }
+ c.restore()
+}
+$('senseMap').onchange=()=>draw()
+function showMatching(test){
+ const list=animals().filter(test)
+ if(!list.length)return
+ if($('cinema').hidden)$('cinemaToggle').onclick()
+ followPicked(list[(list.indexOf(star)+1)%list.length]);draw()
+ $('director').scrollIntoView({block:'nearest'})
+}
+$('nightWatch').onclick=()=>showMatching(nocturnal)
+$('fearWatch').onclick=()=>showMatching(a=>a.fear>=35)
+function isThreat(f){return predator(f)&&(!f.parentId||f.age>100)}
+function fearRange(a){return 42*(.3+.7*lightSight(a))*(1+.14*a.body.ears)*a.sight/100*(1+.25*a.adapt.alert)*(1.2-.4*(a.life?.bold??.5))}
+function stormPlan(a){
+ if(!storm()){a.stormTask=null;return null}
+ // Different thresholds for leaving cover and returning prevent edge oscillation.
+ if(a.e<=30)a.stormTask='food'
+ else if(a.stormTask==='food'&&a.e>=50)a.stormTask=null
+ if(a.thirsty||a.water<=40)return 'water'
+ if(a.stormTask==='food')return 'food'
+ if(biome(a.x,a.y)===1)return 'wait'
+ return nearest(a,woods,vision(a))
+}
+function recentCatch(a){
+ return a.life.lastKill!=null&&time-a.life.lastKill<=16*200
+}
+function fedPair(a,b){
+ return !predator(a)||recentCatch(a)||recentCatch(b)
+}
+function makeKill(a,prey){
+ a.life.lastKill=time
+ const remains={...point(prey),amount:58*prey.body.size/100,
+  infected:sick(prey),at:time,until:time+(season()===3?900:500)}
+ eco.remains??=[]
+ eco.remains.push(remains)
+ a.life.cache={...point(remains),until:remains.until}
+ notePlace(a,'food',remains)
+ return remains
+}
+function eatPortion(a,source,amount){
+ const freshness=clamp01((source.until-time)/(source.until-source.at))
+ a.e+=foodEnergy(a,2,amount*(.6+.4*freshness))
+ a.water=Math.min(100,a.water+amount*.32)
+ if(R()<(source.infected?.35:.05)+(1-freshness)*.12){recordMeal(a,2);poison(a,'мясо')}
+ else learnMeal(a,2)
+}
+function takePortion(a,remains){
+ const l=a.life
+ if(l.nest&&l.nursing>time&&a.e>=42&&!l.cargo&&(!remains.atDen||distance(remains,l.nest)>15)){
+  const amount=Math.min(18,remains.amount)
+  l.cargo={amount,at:remains.at,until:remains.until,infected:remains.infected}
+  remains.amount-=amount;a.action='Берёт мясо для лисят'
+ }else{
+  const amount=Math.min(20,remains.amount)
+  remains.amount-=amount;eatPortion(a,remains,amount);a.action='Ест у остатков добычи'
+ }
+ l.cache={...point(remains),until:remains.until}
+ a.rest=time+12;a.effort=.6
+}
+function deliverPortion(a){
+ const l=a.life
+ // The parent brings meat to the den. Older kits can also meet it along the way.
+ const kits=groups[a.t].filter(b=>(b.parentId===a.id||b.otherId===a.id)&&!mature(b)&&distance(a,b)<14&&b.e<65)
+ kits.sort((x,y)=>x.e-y.e)
+ if(kits.length){
+  const kit=kits[0],amount=Math.min(l.cargo.amount,10)
+  eatPortion(kit,l.cargo,amount);l.cargo.amount-=amount
+  if(l.cargo.amount<=0)delete l.cargo
+  a.action='Кормит лисёнка принесённым мясом';moment(kit,'Получает мясо от №'+a.id);return true
+ }
+ if(distance(a,l.nest)>7)return false
+ eco.remains??=[]
+ eco.remains.push({...l.cargo,...point(a),atDen:true})
+ delete l.cargo;a.action='Оставляет мясо у норы';a.rest=time+16;return true
+}
+function decide(a){
+ if(a.stunnedUntil>time){a.pursuing=false;a.action='Восстанавливается после отпора';return 0}
+ const rabbit=!predator(a)
+ a.sniffing=false
+ const threats=rabbit?animals().filter(f=>isThreat(f)&&(spotted(a,f,fearRange(a)*(f.action==='Подкрадывается из укрытия'?.65:1))||hears(a,f))):[]
+ const danger=rabbit&&nearest(a,threats,Infinity)
+ const kind=kindOf(a)
+ const {meal,food,index}=menuFor(a)
+
+ const l=develop(a)
+ if(rabbit)l.cover=biome(a.x,a.y)===1||!!nearest(a,eco.bushes,9)
+ if(index===2)l.lastPrey=time
+ if(l.hunt&&(index!==2||l.hunt.id!==meal.id||time-l.hunt.seen>4))delete l.hunt
+ if(danger&&!(l.warned>time)){notePlace(a,'risk',danger);l.warned=time+48}
+ a.pursuing=false
+ if(danger){
+  const heard=!spotted(a,danger,fearRange(a))
+  if(heard){a.heardId=danger.id;a.heardUntil=time+12}
+  fright(a,danger,(heard?'шаги хищника №':'хищник №')+danger.id,heard?55:Math.min(100,50+Math.round(50*(1-distance(a,danger)/fearRange(a)))))
+ }
+ for(const h of hazards.events){
+  if((h.type===0||h.type===3)&&time-h.start>35)continue
+  if(distance(a,h)<h.r+15)fright(a,h,disasters[h.type].toLowerCase(),98)
+ }
+ if(climate.type===2&&time%89===0&&biome(a.x,a.y)!==1){
+  const bolt={x:45+(Math.floor(time/89)*113)%370,y:67}
+  if(distance(a,bolt)<86)fright(a,bolt,'гром',62)
+ }
+ if(meal)a.memory={x:meal.x,y:meal.y,until:time+(rabbit?180:65)}
+ if(a.alarm?.until<=time)a.alarm=null
+ if(a.memory&&(a.memory.until<=time||(!meal&&distance(a,a.memory)<8)))a.memory=null
+ const w=a.winter
+ const returning=w.den&&a.pregnancy&&a.pregnancy.due-time<65&&distance(a,w.den)>5
+ let goal=null,speed=rabbit?.86:1.05
+ const shore=pond(a.x,a.y)<=1.24
+ if(a.water<=40+10*a.adapt.dry)a.thirsty=true
+ a.toWater=false
+ const snack=meal&&distance(a,meal)<(a.e<25&&a.water>15?24:7)
+ const flee=danger||(a.alarm&&(a.fear>=60||a.alarm.until>time+78))
+ const plan=stormPlan(a)
+ const agenda=flee?'escape':chooseGoal(a,meal)
+ const infant=a.parentId&&a.age<(rabbit?38:110)
+ const accompanying=a.parentId&&(rabbit?!mature(a):a.age>=110&&a.age<600)
+ const parent=accompanying&&nearest(a,groups[a.t].filter(p=>p.id===a.parentId||!rabbit&&p.id===a.otherId),vision(a))
+ if(l.cargo&&l.cargo.until<=time)delete l.cargo
+ const transport=!!(l.cargo&&l.nest)
+ const lookingForMeat=!rabbit&&!transport&&(a.e<90||l.nursing>time)&&!(a.rest>time)
+ const visibleMeat=lookingForMeat&&nearest(a,(eco.remains||[]).filter(r=>r.amount>.01&&r.until>time&&(!r.atDen||a.e<72)),vision(a))
+ if(l.cache&&(l.cache.until<=time||distance(a,l.cache)<8&&!visibleMeat))delete l.cache
+ const cache=lookingForMeat&&(visibleMeat||l.cache)
+ const nursery=l.nursing>time&&l.nest&&a.e>63&&distance(a,l.nest)>10&&time%95<55
+ if(!flee&&!returning&&plan==='wait'&&!transport&&!visibleMeat){
+  a.action='Пережидает бурю в лесу'
+  a.effort=.45
+  return 0
+ }
+ if(!flee&&!returning&&!plan&&!pairs.has(a)&&(agenda==='rest'||dozing(a))&&a.e>28&&!a.thirsty&&!nursery&&!transport&&!visibleMeat){
+  a.action=l.stamina<.65?'Восстанавливает силы':'Отдыхает'
+  a.effort=.38
+  return 0
+ }
+ if(!flee&&shore&&(a.thirsty||a.water<60)){
+  notePlace(a,'water',a);a.water=Math.min(100,a.water+5)
+  a.action='Пьёт у пруда';a.effort=.7;a.rest=0
+  if(a.choice)a.choice.reward+=.025
+  if(a.water===100){a.thirsty=false;if(a.choice)a.choice.done=true}
+  else a.thirsty=true
+  return 0
+ }
+ if(rabbit&&l.cover&&a.e>22&&a.water>18&&(!danger||distance(a,danger)>17)&&
+    (danger||l.hideUntil>time&&!flee)){
+  if(danger&&!(l.hideUntil>time))l.hideUntil=time+18
+  a.action='Затаился в зарослях';a.effort=.45
+  return 0
+ }
+ delete l.hideUntil
+ if(flee){
+  a.action=danger?'Убегает от хищника':'Убегает от опасности'
+  goal={x:2*a.x-a.alarm.x,y:2*a.y-a.alarm.y}
+  if(danger&&!l.cover){
+   const bush=nearest(a,eco.bushes,32)
+   if(bush&&(bush.x-a.x)*(a.x-danger.x)+(bush.y-a.y)*(a.y-danger.y)>0){
+    goal=bush;a.action='Прячется в кустах'
+   }
+  }
+  speed=1.49+.20*a.adapt.alert+.12*a.fear/100
+ }else if(agenda==='water'&&(!snack||a.water<20)&&!(a.e<32&&meal&&a.water>15)){
+  a.toWater=true;a.action='Идёт к водопою'
+  goal=waterGoal(a)
+  if(!recall(a,'water'))a.action='Ищет воду'
+  speed=rabbit?1.18:1.35
+
+ }else if(transport){
+  if(deliverPortion(a))return 0
+  goal=l.nest;a.action='Несёт мясо к норе'
+ }else if(cache&&(!infant||a.age>=65)&&(!nursery||visibleMeat)){
+  if(visibleMeat&&distance(a,visibleMeat)<8){takePortion(a,visibleMeat);return 0}
+  goal=cache;a.action=visibleMeat?'Идёт к остаткам добычи':'Возвращается к месту охоты'
+ }else if(returning||nursery){
+  goal=returning?w.den:l.nest;a.action=returning?'Возвращается в нору':'Возвращается к детёнышам'
+ }else if(infant&&a.e>12){
+  a.action=rabbit?'Затаился в траве':'Ждёт кормления в норе';a.effort=.4;return 0
+ }else if(parent&&distance(a,parent)>18&&a.e>28&&(!meal||a.e>48)&&(!predator(a)||time%140<Math.max(28,140-(a.age-110)/4))){
+  goal=parent;a.action='Следует за матерью'
+ }else if(!rabbit&&a.life.partnerId&&agenda==='home'&&a.e>50&&
+   (goal=groups[a.t].find(p=>p.id===l.partnerId&&distance(a,p)>16&&distance(a,p)<vision(a)))){
+  a.action='Возвращается к знакомому партнёру'
+ }else if(l.retreat>time&&a.e>32&&distance(a,l.home)>12){
+  goal=l.home;a.action='Уходит от чужих меток'
+ }else if(plan&&typeof plan==='object'){
+  goal=plan;a.action='Ищет укрытие в лесу'
+ }else if(plan!=='food'&&building(a)&&biome(a.x,a.y)!==2&&biome(a.x,a.y)!==4&&pond(a.x,a.y)>1.3){
+  a.action='Роет нору';a.effort=1.25
+  if(!w.site||distance(w.site,a)>4){w.site={x:a.x,y:a.y};w.dig=0}
+  if(++w.dig>=24-4*a.body.claws){
+   w.den={x:a.x,y:a.y,stock:[]};l.home=point(w.den);w.dig=0;w.site=null;a.effort=1
+  }
+  return 0
+ }else if(pairs.has(a)&&(agenda==='mate'||(smallLineage(a)||a.sid!==pairs.get(a).sid)&&a.e>=49)&&!plan){
+  goal=pairs.get(a);speed=a.t===2?1.48:rabbit?1.1:1.35
+  a.action='Ищет встречи с №'+goal.id
+ }else if(l.browseUntil>=time){
+  a.action='Объедает зимние побеги';a.effort=.6;return 0
+ }else if(agenda==='home'&&!plan&&a.e>42){
+  goal=l.home;a.action='Обходит свой участок'
+ }else if(meal&&(agenda==='food'||snack||a.e<30||plan==='food')){
+  const d=distance(a,meal)
+  if(d<(index===2?7+a.body.claws*.8:7)){
+   if(index===2){
+    if(repelled(a,meal))return 0
+
+    recordLoss('Охота');moment(a,'Поймал добычу №'+meal.id);finish(meal,0,-2)
+    food.splice(food.indexOf(meal),1)
+    if(a.choice){a.choice.reward+=2;a.choice.done=true}
+    delete l.hunt;a.memory=null;takePortion(a,makeKill(a,meal));return 0
+   }
+   if(a.choice){a.choice.reward+=index===1?.9:1;a.choice.done=true}
+   food.splice(food.indexOf(meal),1)
+   const energy=index===0?17:(kind.diet===2?22:rabbit?15:8)
+
+   notePlace(a,meal.bad?'risk':'food',meal)
+   if(index===0)a.water=Math.min(100,a.water+2)
+   if(!meal.bad)a.e+=foodEnergy(a,index,energy)
+   if(index===1&&!meal.bad)a.water=Math.min(100,a.water+6)
+   if(index===1&&meal.bad){recordMeal(a,index);rememberBerries(a,meal);poison(a,'ягоды')}
+   else learnMeal(a,index)
+   a.memory=null
+   a.action=meal.bad?'Съел ядовитые ягоды':index===0?'Ест траву':'Ест ягоды'
+   a.rest=time+4
+   return 0
+  }
+  a.rest=0
+  if(index!==2){goal=meal;a.action=meal.berry?'Идёт к ягодам':'Идёт к траве'}
+  else{
+   // Estimate a reachable interception point, including the prey's current velocity.
+   const hunt=l.hunt??={id:meal.id,at:time,started:time,gap:d,seen:time}
+   hunt.seen=time
+   const hidden=biome(a.x,a.y)===1||concealed(a)
+   const stalking=hidden&&d>21&&time-hunt.started<18&&!(meal.alarm?.until>time)
+   const stalled=time-hunt.at>=18&&d>hunt.gap-3
+   if((l.stamina<.17&&d>14)||(stalled&&d>18)){
+    l.avoidPrey=meal.id;l.avoidUntil=time+65;delete l.hunt
+    a.memory=null;a.rest=time+12;a.effort=.5;a.action='Прекращает погоню';return 0
+   }
+   if(time-hunt.at>=18){hunt.gap=d;hunt.at=time}
+   a.pursuing=!stalking;chaseTarget.set(a,meal);let lead=0
+   for(let tick=1;tick<=18+Math.round(7*a.adapt.alert);tick++){
+    const tx=meal.x+meal.vx*tick,ty=meal.y+meal.vy*tick
+    if(!free(tx,ty))break
+    lead=tick
+    if(Math.hypot(tx-a.x,ty-a.y)<=1.69*stride(a.body)*a.pace/100*tick)break
+   }
+   goal={x:meal.x+meal.vx*lead,y:meal.y+meal.vy*lead}
+   if(!free(goal.x,goal.y))goal=meal
+        speed=stalking?.64:1.69;a.action=stalking?'Подкрадывается из укрытия':'Перехватывает добычу'
+
+  }
+ }else if(a.rest>time){return 0}
+ else if(a.memory&&!meal){goal=a.memory;a.action=rabbit?'Возвращается к еде':'Проверяет последнее место встречи'}
+ else if(!rabbit&&a.e<120){
+  goal=followScent(a)
+  if(goal){a.sniffing=true;a.action='Идёт по запаху добычи'}
+ }
+
+ if(!goal){
+  const spot=recall(a,'food')
+  if(spot&&distance(a,spot)<12)spot.skip=time+150
+  if(spot&&!(spot.skip>time)&&agenda==='food'){goal=spot;a.action='Проверяет знакомое место'}
+  else if(rabbit&&season()===3&&a.e<70&&(goal=nearest(a,eco.forest.filter(p=>!(p.browsed>time)),vision(a))))a.action='Ищет побеги'
+  else {goal=exploreArea(a,a.e<28);a.action='Исследует поляну'}
+ }
+ // Compare short routes before turning, including clearance from the pond and known danger.
+ const direct=Math.atan2(goal.y-a.y,goal.x-a.x)
+ const id=maneuver(a,meal,danger,goal,direct)
+ const heading=direct+[0,0,0,-.6,.6][id]
+ speed*=[1,1.18,.77,1,1][id]*(kind.stride||1)*(danger||a.toWater||a.pursuing?1:1-.13*a.adapt.thrift)
+ a.effort=[1,1.55,.7,1,1][id]*(1+.17*a.fear/100)
+ speed*=Math.min(1,.58+l.stamina)*(!mature(a)?.58+.42*a.age/(rabbit?600:1600):1)
+ if(!flee)speed*=.88+.16*activity(a)
+ speed*=stride(a.body)*[1,.94,.68,.92,.89][biome(a.x,a.y)]*(sick(a)?.76:1)*(toxic(a)?.8:1)
+
+ speed*=storm()?1-.23*exposure(a):climate.type===5?.87:1
+ let best=-Infinity,choice=a.angle
+ for(const turn of [0,.55,-.55,1.1,-1.1,1.65,-1.65,2.2,-2.2,Math.PI]){
+  const dir=heading+turn,dx=Math.cos(dir),dy=Math.sin(dir)
+  if(!free(a.x+dx*speed*a.pace/100,a.y+dy*speed*a.pace/100))continue
+  const x=a.x+dx*13,y=a.y+dy*13
+  let score=10*Math.cos(turn)+1.8*Math.cos(dir-a.angle)-(flee?0:Math.min(5,riskAt(a,{x,y})))
+  if(!a.toWater&&!free(x,y)&&distance(a,goal)>12)score-=16
+  if(blocked[(y|0)*480+(x|0)]||blocked[((a.y+dy*6)|0)*480+((a.x+dx*6)|0)])score-=19
+  if(a.alarm)score-=Math.max(0,48-Math.hypot(x-a.alarm.x,y-a.alarm.y))*.48
+  if(danger){
+   // Estimate clearance along the escape route from every visible fox.
+   for(const f of threats){
+    const gap=Math.hypot(x-f.x-f.vx*5,y-f.y-f.vy*5)
+    score-=Math.max(0,40-gap)*.72
+   }
+   if(!free(a.x+dx*24,a.y+dy*24))score-=6
+  }else if(!a.toWater&&meal&&distance(a,meal)>18){
+   // Avoid steering into a dead end on longer approaches.
+   const span=Math.min(26,distance(a,goal))
+   if(!free(a.x+dx*span,a.y+dy*span))score-=9
+  }
+  if(score>best){choice=dir;best=score}
+ }
+ a.angle=choice
+ if(best===-Infinity)a.choice.reward-=.05
+ else if(danger||meal||a.toWater){
+  const progress=Math.cos(choice-direct)*speed
+  a.choice.reward+=.012*progress
+ }
+ return best===-Infinity?0:speed*a.pace/100
+}
+const snapshots=new WeakMap()
+const inputs=['Смещение','Энергия','Видит еду','Угроза','Тревога','До цели','Впереди','Слева','Справа','Скорость','Обзор','Помнит еду','Жажда']
+const net=$('net').getContext('2d')
+let roster='',probe=0,firstUnit=0,shownBrain=null
+const windowSize=24
+$('unitScroll').oninput=()=>{
+ firstUnit=Number($('unitScroll').value)
+ probe=firstUnit
+ renderNetwork()
+}
+$('net').onpointerdown=e=>{
+ const r=$('net').getBoundingClientRect()
+ const x=(e.clientX-r.left)*620/r.width,y=(e.clientY-r.top)*460/r.height
+ if(Math.abs(x-300)<45){
+  const size=tracked?.brain.h.length||16
+  const visible=Math.min(size,windowSize)
+  probe=firstUnit+Math.max(0,Math.min(visible-1,Math.round((y-48)*visible/400)))
+  renderNetwork()
+ }
+}
+function animals(){return groups[1].concat(groups[2])}
+$('animal').onchange=()=>{
+ tracked=animals().find(a=>a.id===Number($('animal').value))||null;followPicked(tracked)
+ draw()
+}
+$('tick').onclick=()=>{
+ if(!paused)$('pause').onclick()
+ remaining=0;step();draw()
+}
+function number(v){return (v>0?'+':'')+v.toFixed(2)}
+function renderNetwork(){
+ if(selected!==-1)return
+ const all=animals(),ids=all.map(a=>a.id).join(',')
+ if(ids!==roster||!$('animal').children.length){
+  roster=ids
+  $('animal').innerHTML='<option value="">Выбери животное</option>'+all.map(a=>'<option value="'+a.id+'">'+kindOf(a).name+' №'+a.id+'</option>').join('')
+ }
+ const a=tracked,p=a?.choice,snap=snapshots.get(p)
+ $('animal').value=a?String(a.id):''
+ $('net').hidden=!snap
+ $('windowBar').hidden=!snap||snap.w.h.length<=windowSize
+ if(!snap){
+  $('decision').textContent=a?.winter.sleep?'Спячка · сеть отдыхает':a?'Ждём следующего решения':'Выбери животное на карте или в списке'
+  $('probe').textContent=''
+  $('feedback').textContent=''
+  return
+ }
+ const {h,q,w,previous}=snap
+ const size=w.h.length
+ if(shownBrain!==a.brain){
+  shownBrain=a.brain
+  firstUnit=Math.max(0,size-windowSize)
+  probe=Math.max(0,size-1)
+ }
+ const visible=Math.min(size,windowSize)
+ const inView=i=>i>=firstUnit&&i<firstUnit+visible
+ $('unitScroll').max=Math.max(0,size-visible)
+ $('unitScroll').value=firstUnit
+ $('rangeText').textContent=(firstUnit+1)+'–'+(firstUnit+visible)+' из '+size
+ $('decision').textContent='№'+a.id+' · Решение '+a.brain.decisions+' · '+tactics[p.id]+(p.explore?' · эксперимент':' · лучшая оценка')
+ $('probe').textContent=!size?'Скрытых нейронов нет. На выбор влияют только смещения выходов.':'Нейрон '+(probe+1)+' из '+size+' · Сигнал '+h[probe].toFixed(3)+' · Вклад в выбор '+(h[probe]*w.o[p.id][probe]).toFixed(3)
+ let changed=w.links.filter((e,i)=>e[2]!==a.brain.links[i][2]).length
+ for(const layer of ['h','o'])w[layer].forEach((row,i)=>row.forEach((v,j)=>{if(v!==a.brain[layer][i][j])changed++}))
+ $('feedback').textContent='Награда за прошлый ход '+(previous===undefined?'—':number(previous))+' · Изменено весов '+changed+' / '+totalWeights(w)+' · Внутренних связей '+w.links.length
+ net.save();net.scale(2,2);net.clearRect(0,0,620,460)
+ function label(str,x,y,color='#eff6e9',align='left',size=15){
+  net.font='600 '+size+'px Segoe UI, sans-serif';net.fillStyle=color;net.textAlign=align;net.textBaseline='middle';net.fillText(str,x,y)
+ }
+ label('Входы',6,17);label('Скрытый слой',300,17,'#eff6e9','center');label('Оценки',467,17)
+ const X=[157,300,447],Y=[i=>50+i*32,i=>i===size?448:48+(i-firstUnit)*400/visible,i=>77+i*82]
+ const ink=v=>v>=0?'#6ce8bd':'#ff9581'
+ function edges(layer,values,rows){
+  rows.forEach((row,j)=>row.forEach((weight,i)=>{
+   if(layer===0?!inView(j):i!==size&&!inView(i))return
+   const v=weight*values[i],power=Math.min(1,Math.abs(v)*5)
+   net.globalAlpha=(.055+.82*power)*(layer===1&&j!==p.id?.45:1)
+   net.strokeStyle=ink(v);net.lineWidth=.5+power*2.4
+   net.beginPath();net.moveTo(X[layer],Y[layer](i));net.lineTo(X[layer+1],Y[layer+1](j));net.stroke()
+  }))
+  net.globalAlpha=1
+ }
+ edges(0,p.x,w.h);edges(1,h,w.o)
+ for(const [i,j,weight] of w.links){
+  if(!inView(i)||!inView(j))continue
+  const y=Y[1](i),z=Y[1](j),bend=35+(j-i)*4
+  net.beginPath();net.moveTo(300,y);net.quadraticCurveTo(300+bend,(y+z)/2,300,z)
+  net.strokeStyle=ink(weight*h[i]);net.lineWidth=1+Math.min(3,Math.abs(weight*h[i])*6)
+  net.globalAlpha=i===probe||j===probe?1:.68;net.stroke()
+  net.fillStyle=net.strokeStyle;net.fillText('▼',300+bend/2-5,(y+z)/2)
+ }
+ net.globalAlpha=1
+ const radius=Math.min(9,165/Math.max(1,visible))
+ function node(layer,i,v,chosen=false){
+  const x=X[layer],y=Y[layer](i),r=layer===1?radius:9
+  net.beginPath();net.arc(x,y,r,0,Math.PI*2);net.fillStyle='#193c38';net.fill()
+  net.strokeStyle=chosen?'#ffda81':layer===1&&w.grown[i]?'#cf9aff':'#68847b';net.lineWidth=chosen?3:1;net.stroke()
+  net.beginPath();net.arc(x,y,1+(r-2)*Math.min(1,Math.abs(v)),0,Math.PI*2)
+  net.fillStyle=ink(v);net.fill()
+ }
+ p.x.forEach((v,i)=>{node(0,i,v);label(inputs[i],3,Y[0](i));label(number(v),139,Y[0](i),ink(v),'right',14)})
+ h.forEach((v,i)=>{if(i===size||inView(i))node(1,i,v)})
+ if(size){
+  net.beginPath();net.arc(300,Y[1](probe),radius+1.2,0,Math.PI*2);net.strokeStyle='#fff';net.lineWidth=1.5;net.stroke()
+  const connected=w.links.filter(([i,j])=>i===probe||j===probe).map(([i,j])=>(i+1)+'→'+(j+1))
+  if(connected.length)$('probe').textContent+=' · Связи '+connected.join(', ')
+ }
+ label('1',300,Y[1](size),'#142e2b','center',12)
+ label('Смещение',318,Y[1](size),'#c2d5cc','left',13)
+ q.forEach((v,i)=>{
+  const chosen=i===p.id,y=Y[2](i)
+  node(2,i,v,chosen)
+  label(tactics[i],466,y-11,chosen?'#ffda81':'#eff6e9')
+  label(number(v),466,y+11,ink(v))
+  if(chosen)label('◀',602,y,'#ffda81','center',16)
+ })
+ net.restore()
+}
+function observe(){
+ if(!tracked)return
+ const a=tracked
+ if(!groups[a.t].includes(a)){
+  tracked=null;$('mind').textContent='Животное погибло '+(a.dehydrated?'от обезвоживания':a.cause||'')+'. Выбери другое на карте.';return
+ }
+ c.save();c.translate(Math.round(a.x),Math.round(a.y))
+ c.strokeStyle='#234d49aa';c.lineWidth=.8;c.setLineDash([3,3])
+ c.beginPath();c.arc(0,0,vision(a),0,Math.PI*2);c.stroke()
+ c.setLineDash([]);c.strokeStyle='#193c44';c.lineWidth=1.5
+ c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.stroke()
+ if(a.vx||a.vy){c.beginPath();c.moveTo(0,0);c.lineTo(16*a.vx,16*a.vy);c.stroke()}
+ c.restore()
+ const memory=[a.alarm?'место угрозы':'',a.memory?'место еды':'',a.track&&time-a.track.tick<=40+20*a.smell?'след добычи':''].filter(Boolean)
+ $('mind').textContent=ancestry(kindOf(a))+' №'+a.id+(a.female?' ♀':' ♂')+' · '+role(kindOf(a))+' · Мутации вида '+(kindOf(a).points||0)+' · '+phase(a)+(a.otherId?' · Родители №'+a.parentId+' и №'+a.otherId:a.parentId?' · Родитель №'+a.parentId:' · Основатель')+' · Скрытых нейронов '+a.brain.h.length+' ('+signed(a.added||0)+') · Внутренних связей '+a.brain.links.length+' ('+signed(a.wired||0)+') · Изменено весов при рождении — '+a.changes+' · Обновлений сети — '+a.brain.updates+' · '+a.action+(a.choice?' · '+tactics[a.choice.id]+(a.choice.explore?' (эксперимент)':''):'')+' · Энергия '+Math.ceil(a.e)+' · Поколение '+a.gen+(a.life.partnerId?' · Знакомый партнёр №'+a.life.partnerId:'')+(a.life.cargo?' · Несёт мясо':'')+' · Выносливость '+Math.round(a.life.stamina*100)+'% · Смелость '+Math.round(a.life.bold*100)+'% · Любопытство '+Math.round(a.life.curious*100)+'% · Цель «'+(intentionNames[intentions.indexOf(a.life.agenda)]||'Разведка')+'» · Мест в памяти '+a.life.places.length+' · Память — '+(memory.join(', ')||'пока пусто')
+}
+
+function mature(a){return !a.parentId||a.age>=(predator(a)?1600:600)}
+function recoveryTime(a){return predator(a)?2100:310}
+function ready(a,meeting=false){
+ const localSeason=worldTime()%4000
+ const seasonOK=predator(a)?season()===3||smallLineage(a)&&localSeason<280:
+  season()<2||smallLineage(a)&&localSeason<2450
+ return seasonOK&&!a.pregnancy&&!a.winter.sleep&&a.fear<35&&!sick(a)&&!toxic(a)&&
+  a.water>40&&mature(a)&&a.cool>=recoveryTime(a)&&a.e>=(meeting?45:smallLineage(a)?49:55)&&!a.thirsty
+}
+function phase(a){
+ if(a.pregnancy)return 'Беременность · ещё '+Math.max(0,a.pregnancy.due-time)+' шагов'
+ if(a.mateId)return 'Встреча с №'+a.mateId
+ if(!mature(a))return 'Детёныш'
+ if(a.bornAt&&time-a.bornAt<recoveryTime(a))return 'После спаривания'
+ if(predator(a)&&ready(a)&&!recentCatch(a))return 'Для пары нужен партнёр с удачной охотой'
+ return ready(a)?'Готовность к спариванию':'Взрослая особь'
+}
+function closeKin(a,b){
+ const family=[a.id,a.parentId,a.otherId]
+ return [b.id,b.parentId,b.otherId].some(id=>id&&family.includes(id))
+}
+function smallLineage(a){
+ return a.sid>2&&groups[a.t].filter(p=>p.sid===a.sid).length<=8
+}
+// Rare offshoots can exchange genes with their immediate ancestral population.
+function relatedMate(a,b){
+ if(a.t!==b.t||a.female===b.female||closeKin(a,b))return false
+ const child=kindOf(a).parent===b.sid?a:kindOf(b).parent===a.sid?b:null
+ if(!child||predator(a)!==predator(b))return false
+ const family=groups[child.t].filter(p=>p.sid===child.sid)
+ if(family.length>5||family.some(p=>p.female!==child.female&&!closeKin(child,p)&&mature(p)))return false
+ const x=speciationTraits(a),y=speciationTraits(b)
+ return Math.hypot(...x.map((v,i)=>v-y[i]))<.46
+}
+function mateRange(a){
+ return vision(a)+(smallLineage(a)?2*noseRange(a):0)
+}
+function findPairs(t){
+ pairs.clear()
+ // Keep a fox pair together while they approach, even if a nap or a small energy drop intervenes.
+ if(t===2){
+  for(const a of groups[t]){
+   if(!a.female||!a.mateId||a.meetUntil<=time||!ready(a,true))continue
+   const b=groups[t].find(b=>b.id===a.mateId&&b.sid===a.sid&&!b.female)
+   if(b&&fedPair(a,b)&&distance(a,b)<mateRange(a)&&ready(b,true)&&!pairs.has(b)){pairs.set(a,b);pairs.set(b,a)}
+  }
+  for(const a of groups[t])if(!pairs.has(a)){delete a.mateId;delete a.meetUntil}
+ }
+ const pool=groups[t].filter(a=>!pairs.has(a)&&ready(a))
+ for(const a of pool){
+  if(!a.female)continue
+  const eligible=pool.filter(b=>!b.female&&b.sid===a.sid&&!pairs.has(b)&&!closeKin(a,b)&&fedPair(a,b))
+  const familiar=t===2&&eligible.find(p=>p.id===a.life.partnerId&&distance(a,p)<vision(a))
+  const b=familiar||nearest(a,eligible,mateRange(a))
+  if(b){
+   pairs.set(a,b);pairs.set(b,a)
+   if(t===2)for(const p of [a,b]){p.mateId=p===a?b.id:a.id;p.meetUntil=time+160}
+  }
+ }
+ // Give pairs of the same species first choice.
+ for(const a of pool){
+  if(a.sid<=2||pairs.has(a)||!smallLineage(a))continue
+  const other=nearest(a,pool.filter(b=>!pairs.has(b)&&b.sid===kindOf(a).parent&&relatedMate(a,b)&&fedPair(a,b)),mateRange(a))
+  if(other){pairs.set(a,other);pairs.set(other,a)}
+ }
+}
+function reproduce(t){
+ for(const [a,b] of pairs){
+  if(!a.female||!groups[t].includes(a)||!groups[t].includes(b)||distance(a,b)>10||!fedPair(a,b)||!ready(a,true)||!ready(b,true))continue
+  if(predator(a)){a.life.partnerId=b.id;b.life.partnerId=a.id;b.life.home=point(a.life.home)}
+  const father=JSON.parse(JSON.stringify(b))
+  delete father.choice
+  const offspringSid=kindOf(b).parent===a.sid?b.sid:a.sid
+  const scarce=a.e<72||a.water<55
+  const wellFed=!scarce&&recentCatch(a)&&recentCatch(b)
+  const count=predator(a)?2+rand(wellFed?4:2):1+rand(scarce?2:3)
+  a.pregnancy={offspringSid,due:time+(predator(a)?545:420),father,count}
+  for(const p of [a,b]){p.e-=8;p.cool=0;p.bornAt=time;delete p.mateId}
+ }
+ pairs.clear()
+ for(const a of groups[t].slice()){
+  const birth=a.pregnancy
+  if(!birth||birth.due>time)continue
+  delete a.pregnancy
+  a.life.nest=point(a);a.life.nursing=time+(predator(a)?520:240)
+  const father=groups[t].find(p=>p.id===birth.father.id)
+  if(father&&predator(a)){father.life.nest=point(a);father.life.nursing=a.life.nursing;father.life.home=point(a);a.life.home=point(a)}
+  const litter=[]
+  for(let i=0;i<birth.count;i++){
+   const baby=spawn(t,a.x,a.y,a,birth.father)
+   if(!baby)break
+   baby.sid=birth.offspringSid??a.sid
+   litter.push(baby)
+  }
+  if(litter.length){
+   const population=kindOf(litter[0])
+   if(population.parent&&!population.offspring)remember('firstLitter','Первое потомство нового вида',population.name+' · Детёнышей в помёте — '+litter.length+'.',88)
+   population.offspring=(population.offspring||0)+litter.length
+  }
+  if(birth.father.sid===a.sid)splitFamily(a,father,litter)
+  for(const baby of litter){
+   logBaby(baby);moment(baby,'Рождение · родители №'+a.id+' и №'+birth.father.id)
+   family='День '+dayNow()+' · '+kindOf(a).name+' №'+a.id+' родила детёныша №'+baby.id
+  }
+ }
+}
+// A local population can diverge between litters after a year without a split.
+function localFounders(t){
+ const source=species[t]
+ const waiting=Math.max(4000,source.nextSplit||0)-time
+ if(waiting>0)return {reason:'До проверки взрослых пар — '+Math.ceil(waiting/200)+' сут.'}
+ const adults=groups[t].filter(a=>a.sid===t&&a.gen>=2&&mature(a)&&!a.pregnancy)
+ if(!adults.length)return {reason:'Ждём взрослых потомков вне беременности'}
+ const minimum=threshold()*(t===2?.018:.025)
+ const traits=new Map(adults.map(a=>[a,speciationTraits(a)]))
+ let carriers=0,matching=false
+ for(const a of adults){
+  const profile=traits.get(a)
+  if(!profile.some(v=>Math.abs(v)+1e-8>=minimum))continue
+  carriers++
+  for(const b of adults){
+   if(a.female===b.female||closeKin(a,b))continue
+   const other=traits.get(b)
+   if(!profile.some((v,i)=>Math.abs(v)+1e-8>=minimum&&other[i]*Math.sign(v)+1e-8>=minimum))continue
+   matching=true
+   if(distance(a,b)<130)return {reason:'Есть подходящая пара поблизости',a,b}
+  }
+ }
+ if(matching)return {reason:'Подходящие особи далеко друг от друга'}
+ if(!carriers)return {reason:'У взрослых потомков отличия ниже порога '+threshold()}
+ return {reason:'Носителей признаков — '+carriers+'. Ждём неродственную пару с общим отличием'}
+}
+function checkLocalFounders(){
+ if(time<4000||time%50)return
+ for(const t of [1,2]){
+  const {a,b}=localFounders(t)
+  if(!a)continue
+  const source=species[t]
+  branch(a,b,a)
+  const child=kindOf(a)
+  child.founderTraits=meanSpeciationTraits([speciationTraits(a),speciationTraits(b)])
+  source.nextSplit=child.nextSplit=time+4000
+ }
+}
+function splitFamily(mother,father,litter){
+ const fox=mother.t===2
+ const source=kindOf(mother)
+ function skipped(reason){source.lastLitter={day:dayNow(),reason}}
+ if(source.parent&&groups[mother.t].filter(p=>p.sid===source.id).length<10)return skipped('малая популяция')
+ if(!father)return skipped('отец не дожил до рождения')
+ if(father.sid!==mother.sid)return skipped('родители из разных видов')
+ if(!litter.length)return skipped('популяция достигла предела')
+ if(time<(source.nextSplit||0))return skipped('ещё действует перерыв между разделениями')
+ if(Math.max(mother.gen,father.gen)<2)return skipped('ещё нет третьего поколения')
+ if(closeKin(mother,father))return skipped('близкое родство')
+ const minimum=threshold()*(fox?.018:.025)
+ const required=fox?1:Math.ceil(litter.length/2)
+ const profiles=[mother,father,...litter].map(speciationTraits)
+ const baseline=source.founderTraits||[]
+ for(let i=0;i<profiles[0].length;i++){
+  const differences=profiles.map(traits=>traits[i]-(baseline[i]||0))
+  const inherited=differences.slice(0,2).find(parent=>
+   Math.abs(parent)+1e-8>=minimum&&differences.slice(2).filter(d=>
+    d*Math.sign(parent)+1e-8>=minimum).length>=required)
+  if(!inherited)continue
+  // Nearby carriers from other families can join the founding population.
+  const neighbours=groups[mother.t].filter(b=>{
+   if(b.sid!==source.id||b.gen<2||!mature(b)||b.pregnancy||b.mateId)return false
+   if(closeKin(mother,b)||closeKin(father,b)||distance(mother,b)>100)return false
+   const difference=speciationTraits(b)[i]-(baseline[i]||0)
+   return difference*Math.sign(inherited)+1e-8>=minimum
+  })
+  branch(mother,father,mother)
+  for(const b of neighbours){
+   b.sid=mother.sid
+   profiles.push(speciationTraits(b))
+  }
+  for(const baby of litter)baby.sid=mother.sid
+  const child=kindOf(mother)
+  child.founderTraits=meanSpeciationTraits(profiles)
+  source.nextSplit=child.nextSplit=time+4000
+  return
+ }
+ skipped('недостаточно потомков с общим отличием родителя')
+}
+function speciationTraits(a){
+ const b=a.body
+ return [(a.pace-100)/100,(a.sight-100)/100,(b.legs-100)/100,(b.size-100)/100,
+  b.fangs*.12,b.claws*.12,b.armor*.12,b.horns*.12,b.ears*.12,
+  (a.hearing-1)*.12,(a.smell-1)*.12,a.eyes*.12]
+}
+function meanSpeciationTraits(profiles){
+ return profiles[0].map((_,i)=>profiles.reduce((sum,traits)=>sum+traits[i],0)/profiles.length)
+}
+function populations(){
+ for(const t of [1,2]){
+  const pack=groups[t],f=pack.filter(a=>a.female).length,m=pack.length-f
+  const canPair=pack.some(a=>a.female&&pack.some(b=>!b.female&&!closeKin(a,b)&&(a.sid===b.sid||relatedMate(a,b))))
+  if(pack.length)extinct[t]=null
+  else extinct[t]??=1+Math.floor(time/200)
+  const el=$('pop'+t)
+  el.style.color=!canPair?'#a33835':'#275942'
+  el.textContent=names[t]+' · '+(!pack.length?(!eco.seen[t]?'Ещё не появились':'Вымерли на '+extinct[t]+'-й день'):f+' ♀  '+m+' ♂ · '+(!canPair?'Нет пары':'Готовы '+pack.filter(a=>ready(a,!!a.mateId)).length))
+ }
+ $('foxInfo').textContent='Беременных лис — '+groups[2].filter(a=>a.pregnancy).length+' · Лис с добычей за последние 16 суток — '+groups[2].filter(recentCatch).length
+ $('family').textContent=family
+}
+const weatherNames=['Ясно','Дождь','Гроза','Туман','Засуха','Снег','Метель']
+const patterns=[[0,1,1,2,3,0],[0,4,0,2,4,1],[1,3,2,0,1,3],[5,6,0,5,3,6]]
+const storm=()=>climate.type===2||climate.type===6
+const exposure=a=>biome(a.x,a.y)===1?.25:1
+function climateStep(){
+ if(worldTime()%1000===0)landscape()
+ if(climate.manual<0&&(time>=climate.until||worldTime()%1000===0)){
+  const choices=patterns[season()].filter(n=>n!==climate.type)
+  climate.type=choices[rand(choices.length)]
+  climate.until=time+95+rand(145)
+ }
+}
+$('weather').onchange=()=>{
+ climate.manual=Number($('weather').value)
+ if(climate.manual>=0)climate.type=climate.manual
+ else climate.until=time
+ draw()
+}
+function atmosphere(){
+ const type=climate.type
+ $('forecast').textContent='Год '+(1+Math.floor(worldTime()/4000))+' · '+seasons[season()]+' · День '+(Math.floor(worldTime()/200)%5+1)+' из 5 · '+weatherNames[type]
+ $('effects').textContent=['Обычная видимость','Трава растёт быстрее','Гроза. Лес даёт укрытие','Видимость снижена','Вода уходит быстрее','Движение замедлено','Сильный ветер. Лес даёт укрытие'][type]
+ if(!type)return
+ c.save()
+ c.fillStyle=['','#23486630','#17254268','#e6eeed60','#f9b03428','#deebf32a','#e0eaf05a'][type]
+ c.fillRect(0,0,480,320)
+ const snow=type===5||type===6
+ if(type===1||type===2||snow){
+  c.fillStyle=snow?'#ffffffcf':'#c6ebffc9'
+  for(let i=0;i<(storm()?270:115);i++){
+   const x=(i*173+time*(storm()?6:1)+Math.floor(i*i/37))%480,y=(i*47+time*(snow?2:7)+i*i)%320
+   c.fillRect(x,y,snow?2:1,snow?2:5)
+   if(storm())c.fillRect(x+1,y+2,2,2)
+  }
+  if(type===2&&time%89<4){
+   const x=45+(Math.floor(time/89)*113)%370
+   c.beginPath();c.moveTo(x,0);c.lineTo(x-16,32);c.lineTo(x-5,30);c.lineTo(x-26,67)
+   c.strokeStyle='#fff9bb';c.lineWidth=2;c.stroke()
+  }
+ }
+ if(type===3)for(let i=0;i<36;i++){
+  c.fillStyle='#ffffff20';c.fillRect((time+i*137)%620-140,i*53%320,140,12)
+ }
+ c.restore()
+}
+const sick=a=>a.illUntil>time
+const toxic=a=>a.poisonUntil>time
+function infect(a){
+ if(!a||sick(a)||a.immuneUntil>time)return
+ a.illUntil=time+140+rand(100);a.immuneUntil=a.illUntil+500
+}
+function healthStep(){
+ const all=animals().filter(a=>!a.winter.sleep)
+ if(time%200===0&&all.length&&R()<.52)infect(all[rand(all.length)])
+ if(time%20===0){
+  const cases=all.filter(sick)
+  for(const a of all)if(!sick(a)&&nearest(a,cases,13)&&R()<.16)infect(a)
+ }
+}
+function poison(a,source){
+ a.poisonUntil=time+105;a.poisonSource=source
+ 
+ if(a.choice)a.choice.reward-=source==='мясо'?2.4:1.4
+}
+function showHealth(){
+ const all=animals()
+ $('healthStats').textContent='Болеют — '+all.filter(sick).length+' · Отравлены — '+all.filter(toxic).length
+ $('healthInfo').hidden=!tracked
+ if(tracked){
+  const a=tracked
+  $('healthInfo').textContent=terrainNames[biome(a.x,a.y)]+' · '+[sick(a)?'Болезнь':a.immuneUntil>time?'Временный иммунитет':'',toxic(a)?'Отравление ('+a.poisonSource+')':'',a.life?.berryWarnings?.some(m=>time-m.at<1800)?'Помнит отравление ягодами':''].filter(Boolean).join(' · ')
+  if(!sick(a)&&!toxic(a)&&!(a.immuneUntil>time)&&!a.life?.berryWarnings?.some(m=>time-m.at<1800))$('healthInfo').textContent+='Здоровье в норме'
+ }
+ for(const a of all)if(sick(a)||toxic(a)){
+  const x=Math.round(a.x)-6,y=Math.round(a.y)-10
+  c.fillStyle=toxic(a)?'#8d1acf':'#bf203b'
+  c.fillRect(x-2,y,5,3);c.fillRect(x,y-2,2,7)
+ }
+}
+
+function careForYoung(){
+ if(time%10)return
+ const all=animals()
+ for(const a of all){
+  if(!a.parentId||mature(a)||a.e>=42)continue
+  const p=all.find(b=>(b.id===a.parentId||predator(a)&&b.id===a.otherId)&&b.life?.nursing>time&&b.e>36&&!sick(b)&&distance(a,b)<16)
+  if(p&&(!predator(a)||a.age<110)){
+   p.e-=6;a.e+=6;a.water=Math.min(100,a.water+3)
+   const observed=p.adapt.recent.at(-1)
+   if(observed!==undefined)a.adapt.skill[observed]+=.035*(1-a.adapt.skill[observed])
+   const spot=recall(p,'food');if(spot&&distance(a,spot)<vision(a))notePlace(a,'food',spot)
+   moment(p,'Кормит детёныша №'+a.id)
+  }
+ }
+}
+let hazards
+const disasters=['Падение метеорита','Водяной смерч','Торнадо','Сильная молния']
+function emptyHazards(){return {events:[],scars:[],log:[],next:0,index:0}}
+function startDisaster(type,target){
+ let x,y
+ if(target){({x,y}=target)}else{
+ for(let i=0;i<80;i++){x=48+rand(384);y=44+rand(232);if(free(x,y))break}
+ if(type===1){x=lake.x;y=lake.y}
+ if(type===2)x=rand(2)?20:460
+ hazards.index=(type+1)%4
+ }
+ hazards.events.push({type,manual:!!target,x,y,x0:x,y0:y,dir:x<240?1:-1,start:time,r:radii[type],duration:[46,100,140,34][type],hit:{},lost:0,dead:0})
+}
+function advanceDisasters(){
+ hazards.scars=hazards.scars.filter(s=>time<s.end)
+ if(!hazards.events.length){
+  if(disasterDemo&&time>=hazards.next)startDisaster(hazards.index)
+  else if(!demo&&time%200===0&&R()<.05)startDisaster(rand(4))
+  return
+ }
+ hazards.events=hazards.events.filter(h=>advanceEvent(h)!==false)
+}
+function advanceEvent(h){
+ const t=time-h.start-32,k=h.type
+ if(t<0)return
+ if(t>=h.duration){
+  journal.disasters++;logDisaster(h)
+  hazards.log.unshift('День '+dayNow()+' · '+disasters[k]+(h.manual?' (вручную)':'')+'\nЗадето животных — '+Object.keys(h.hit).length+', погибло — '+h.dead+', уничтожено растений — '+h.lost)
+  hazards.log.length=Math.min(4,hazards.log.length)
+  hazards.next=time+28;return false
+ }
+ const wind=k===1||k===2
+ if(wind){
+  const u=t/(h.duration-1)
+  const path=k===1?150:h.manual?(h.dir>0?479-h.x0:h.x0):440
+  h.x=h.x0+h.dir*u*path
+  const wave=Math.sin(u*Math.PI*2)*(k===1?18:28)
+  h.y=h.manual?Math.min(319,Math.max(0,h.y0+wave)):h.y0+wave
+ }else if(t)return
+ if(!wind||t%5===0)hazards.scars.push({x:h.x,y:h.y,r:h.r,k,end:time+(wind?140:600)})
+ if(!wind||t%5===0){
+  const n=eco.forest.length
+  eco.forest=eco.forest.filter(p=>distance(h,p)>=h.r)
+  if(eco.forest.length<n){h.lost+=n-eco.forest.length;canopy()}
+ }
+ for(const food of [groups[0],berries,eco.grass,eco.bushes]){
+  for(let i=food.length-1;i>=0;i--)if(distance(h,food[i])<h.r){food.splice(i,1);h.lost++}
+ }
+ for(const a of animals()){
+  const d=distance(h,a)
+  if(d>=h.r)continue
+  if(!h.hit[a.id]){
+   h.hit[a.id]=true
+   const damage=[160,28,58,125][k]*(1-.64*d/h.r)*(a.winter.sleep?.25:1)
+   a.e-=damage*(1-.12*a.body.armor)
+   if(a.choice)a.choice.reward-=damage/30
+   if(a.e<=0){
+    a.cause=disasters[k].toLowerCase();h.dead++;recordLoss(disasters[k])
+    finish(a,0,-1.5)
+    groups[a.t].splice(groups[a.t].indexOf(a),1)
+    continue
+   }
+  }
+  if(wind&&!a.winter.sleep){
+   const angle=Math.atan2(a.y-h.y,a.x-h.x)+1.2
+   const x=a.x+Math.cos(angle)*4,y=a.y+Math.sin(angle)*4
+   if(free(x,y)){a.x=x;a.y=y}
+  }
+ }
+}
+function disk(x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+}
+function drawScars(){
+ c.save()
+ for(const s of hazards.scars){
+  c.globalAlpha=Math.min(1,(s.end-time)/100)
+  disk(s.x,s.y,s.r,['#603422b8','#a7e6ff30','#76512e30','#412f3899'][s.k])
+  if(!s.k){
+   disk(s.x,s.y,24,'#78452c');disk(s.x,s.y-4,21,'#412f29')
+   disk(s.x,s.y,10,'#897773');disk(s.x-3,s.y-3,6,'#ac9890')
+  }
+ }
+ c.restore()
+}
+function drawDisaster(){
+ const h=hazards.events.at(-1),t=h?time-h.start-32:0
+ const msg=h?(t<0?'⚠ Скоро · ':'⚠ ')+disasters[h.type]+(hazards.events.length>1?' · Всего '+hazards.events.length:'')+(paused?' · Нажми «Пуск»':''):'Стихийных бедствий нет'
+ if($('warning').textContent!==msg)$('warning').textContent=msg
+ $('warning').style.color=h?'#9b301d':'#275942'
+ $('disasterLog').textContent=hazards.log.join('\n\n')||'Пока без происшествий'
+ for(const event of hazards.events)paintEvent(event)
+ if(aimed>=0&&aimPoint){
+  const {x,y}=aimPoint
+  c.save()
+  disk(x,y,radii[aimed],'#ff8b3344')
+  c.lineWidth=2;c.strokeStyle='#fff9cc';c.stroke()
+  c.setLineDash([4,3]);c.strokeStyle='#923419';c.stroke()
+  disk(x,y,3,'#fff9cc');disk(x,y,2,'#923419')
+  c.restore()
+ }
+}
+function paintEvent(h){
+ const t=time-h.start-32
+ const {x,y,r,type:k}=h
+ c.save()
+ if(t<0){
+  disk(x,y,r,'#ffb22944');c.strokeStyle='#ffef9f';c.lineWidth=2;c.stroke()
+  c.setLineDash([5,4]);c.lineDashOffset=t;c.strokeStyle='#b03624';c.stroke()
+  if(k===0)for(let i=14;i>=0;i--)disk(x+(t-i)*4,y+(t-i)*5,10-i*.65,i===0?'#512f25':i<6?'#ffed86':'#ff752e')
+ }else if(k===1||k===2){
+  const blue=k===1
+  for(let i=0;i<18;i++){
+   const size=4+i*1.35,dx=x+Math.sin(t*.15+i*.3)*i*.51
+   c.fillStyle=blue?'#316682bc':'#403e43bd'
+   c.fillRect(Math.round(dx-size),Math.round(y-i*4),size*2,5)
+   c.fillStyle=blue?'#b9f4ff':'#ccbca8'
+   c.fillRect(Math.round(dx+Math.sin(t*.6+i)*size*.62-size*.32),Math.round(y-i*4),size*.64,2)
+  }
+  for(let i=0;i<15;i++)disk(x+Math.cos(t*.32+i*4)*r,y+Math.sin(t*.32+i*4)*9-i,2,blue?'#adefff':'#674534')
+ }else{
+  const roll=rngFor(h.start+32)
+  if(k===3&&t<12){
+   c.globalAlpha=1-t/12;c.beginPath();c.moveTo(x,y)
+   for(let j=1;j<=16;j++){
+    const bx=x+roll()*26-13,by=y*(1-j/16)
+    c.lineTo(bx,by)
+    if(j%5===0){c.lineTo(bx+24,by-9);c.lineTo(bx+32,by-26);c.moveTo(bx,by)}
+   }
+   c.strokeStyle='#815aff';c.lineWidth=6;c.stroke();c.strokeStyle='#fffed5';c.lineWidth=2;c.stroke()
+  }
+  c.globalAlpha=1-t/h.duration
+  disk(x,y,r*Math.min(1,(t+1)/9),'#ffbd5566');c.strokeStyle='#fff4bf';c.stroke()
+  for(let i=0;i<30;i++){
+   const a=roll()*6.28,d=roll()*r*Math.min(1,t/12)
+   disk(x+Math.cos(a)*d,y+Math.sin(a)*d-t*.4,1+roll()*2,i%2?'#ff892e':'#ffed97')
+  }
+ }
+ c.restore()
+}
+
+function step(){
+time++
+if(eco.remains?.length)eco.remains=eco.remains.filter(r=>r.until>time&&r.amount>.01)
+climateStep();healthStep();advanceDisasters();careForYoung()
+if(time%10===0){
+ trails=trails.filter(p=>time-p.tick<=120)
+ for(const a of animals())if(!predator(a)&&!a.winter.sleep)trails.push({id:a.id,x:a.x,y:a.y,tick:time})
+}
+
+if(time%10===0)ecology()
+for(const a of animals())develop(a)
+for(let t of [2,1]){
+findPairs(t)
+let pack=groups[t]
+// A hunter may remove prey from its own ancestral line during this tick.
+for(const a of pack.slice().reverse()){
+if(!pack.includes(a))continue
+a.fear=Math.max(0,a.fear-(biome(a.x,a.y)===1||a.winter.sleep?3:2))
+seasonalUpdate(a)
+const asleep=a.winter.sleep
+if(!asleep){a.age++;a.cool++;adjust(a)}
+const growth=mature(a)?1:!predator(a)&&a.parentId&&a.age<400?.74:.85
+const drain=growth*(predator(a)?.106:.125)*a.cost*(a.effort||1)*(kindOf(a).stride||1)
+const harsh=(storm()?.32:0)+(season()===3?.16:0)
+const insulation=1-.82*a.winter.fur
+a.e-=asleep?.022*insulation+.011:drain*(1-.28*a.adapt.thrift+.05*a.adapt.search+harsh*exposure(a)*insulation)
+if(sick(a))a.e-=.065
+if(toxic(a))a.e-=.18
+a.water=Math.max(0,a.water-(asleep?.007:(.045+.015*Math.hypot(a.vx,a.vy))*(1-.25*a.adapt.dry)*(climate.type===4?1.55:1)*(biome(a.x,a.y)===3?1.2:1)))
+if(a.choice)a.choice.reward-=drain*.07
+if(a.water<=0)a.dehydrated=true
+if(a.e<=0)a.cause=toxic(a)?'от отравления':sick(a)?'во время болезни':'от голода'
+if(a.dehydrated||a.e<=0||a.age>(predator(a)?18000:11000)){recordLoss(a.dehydrated?'Жажда':a.e>0?'Возраст':toxic(a)?'Отравление':sick(a)?'Во время болезни':'Голод');finish(a,0,-1.5);pack.splice(pack.indexOf(a),1);continue}
+if(asleep)continue
+const v=decide(a)
+a.vx=v*Math.cos(a.angle);a.vy=v*Math.sin(a.angle)
+a.x+=a.vx;a.y+=a.vy
+ }
+ reproduce(t)
+ if(!pack.length)extinct[t]??=1+Math.floor(time/200)
+}
+checkLocalFounders();checkSpecies();updateJournal()
+if(time%50===0)sample()
+if(time%200===0)save()
+}
+function showAdaptation(){
+ $('adaptPanel').hidden=!tracked
+ if(!tracked)return
+ const a=tracked,u=a.adapt
+ $('coatDetail').textContent=coatInfo(a)+(a.originalCoat!=null?' · Мутация окраса родителя №'+a.coatFrom+' ('+coatNames[a.originalCoat]+')':a.coatFrom?' · От родителя №'+a.coatFrom:'')
+ showDiet(a,false)
+ const pct=v=>Math.round(v*100)+'%'
+ const describe=values=>meals.map((m,i)=>m+' '+pct(values[i])).slice(0,predator(a)?3:2).join(' · ')
+ $('skills').textContent='Предпочтения · '+describe(u.skill)+' | Усвоение · '+describe(digestion(a))
+ $('adjust').textContent='Экономия энергии '+pct(.28*u.thrift)+' · Экономия воды '+pct(.25*u.dry)+' · Дальность поиска +'+pct(.25*u.search)+(!predator(a)?' · Обнаружение угроз +'+pct(.25*u.alert):' · Прогноз погони на '+(18+Math.round(7*u.alert))+' тактов')
+}
+function waterDisplay(){
+ const list=animals()
+ $('waterStats').textContent='Нужна вода — '+list.filter(a=>a.thirsty).length+' · Пьют — '+list.filter(a=>a.action==='Пьёт у пруда').length
+ $('waterPanel').hidden=!tracked
+ if(tracked){
+  $('waterText').textContent='Вода '+Math.ceil(tracked.water)+'% · '+tracked.action+' '
+  $('waterBar').value=tracked.water
+ }
+ for(const a of list){
+  if(!a.thirsty)continue
+  const x=Math.round(a.x)+6,y=Math.round(a.y)-11
+  c.fillStyle='#15394b';c.fillRect(x-2,y+2,5,4);c.fillRect(x-1,y,3,6)
+  c.fillStyle=a.water<=15?'#ff5743':'#66e6ff'
+  c.fillRect(x-1,y+2,3,3);c.fillRect(x,y,1,6)
+  c.fillStyle='#fff';c.fillRect(x-1,y+3,1,1)
+ }
+}
+const lens=$('lens').getContext('2d')
+const chaseTarget=new WeakMap(),moments=new WeakMap()
+let star=null,pinned=false,cutAt=0,recentStars=[],cameraX=0,cameraY=0,lastShot=0
+function moment(a,label){moments.set(a,{label,until:time+64})}
+function sceneScore(a){
+ const note=moments.get(a)
+ if(note?.until>time)return note.label.startsWith('Новый вид')?120:85
+ if(a.winter.sleep)return 1
+ if(a.fear>=70)return 78
+ if(a.sniffing)return 76
+ if(a.pursuing)return 80
+ if(a.action==='Убегает от хищника')return 67
+ if(a.action==='Роет нору'||a.winter.load)return 55
+ if(a.action.startsWith('Ищет встречи'))return 48
+ if(a.water<15||a.e<15||toxic(a))return 40
+ if(kindOf(a).parent||!mature(a))return 30
+ return a.toWater?20:10
+}
+function cast(a){
+ star=a;cutAt=time;lastShot=time
+ if(!a)return
+ cameraX=a.x;cameraY=a.y
+ recentStars=[a.id,...recentStars.filter(id=>id!==a.id)].slice(0,5)
+}
+function chooseStar(all){
+ const pool=all.length>1?all.filter(a=>a!==star):all
+ let best=null,high=-Infinity
+ for(const a of pool){
+  const rank=recentStars.indexOf(a.id)
+  const score=sceneScore(a)-(rank<0?0:60-rank*10)
+  if(score>high){high=score;best=a}
+ }
+ cast(best)
+}
+function film(){
+ if($('cinema').hidden)return
+ const all=animals()
+ if(!all.includes(star)){pinned=false;chooseStar(all)}
+ else if(!pinned&&time-cutAt>=60){
+  const newcomer=all.find(a=>a!==star&&sceneScore(a)===120&&moments.get(a).until>cutAt+64)
+  if(newcomer)cast(newcomer)
+  else if(time-cutAt>=150||(!star.pursuing&&sceneScore(star)<40&&all.some(a=>a.pursuing)))chooseStar(all)
+ }
+ const a=star
+ showDiet(a,true)
+ const portrait=$('portrait').getContext('2d')
+ portrait.clearRect(0,0,136,136)
+ if(a){
+  portrait.save()
+  portrait.translate(71,79)
+  const scale=Math.min(7,Math.floor(740/a.body.size))
+  portrait.scale(scale,scale)
+  sprite(portrait,a.t,0,0,false,0,kindOf(a),a.coat,a.body)
+  portrait.restore()
+ }
+ $('holdShot').disabled=$('nextShot').disabled=!a
+ $('holdShot').textContent=pinned?'Автовыбор':'Закрепить'
+ $('holdShot').setAttribute('aria-pressed',String(pinned))
+ if(!a){
+  lens.clearRect(0,0,240,132)
+  $('heroName').textContent='На поляне тихо'
+  $('heroStory').textContent=eco.auto?'Камера сама найдёт первых животных.':'Добавь животных или включи миграцию.'
+  $('heroMood').textContent='';$('heroBody').textContent='';$('heroCoat').textContent='';$('heroData').textContent=''
+  return
+ }
+ const prey=a.pursuing&&chaseTarget.get(a)
+ const target=prey&&all.includes(prey)?prey:null
+ const note=moments.get(a)
+ const danger=hazards.events.find(h=>distance(h,a)<h.r)
+ let story=a.winter.sleep?'Спит в норе':a.action
+ if(target)story='Погоня за №'+target.id+' · до цели '+Math.round(distance(a,target))+' пикс.'
+ if(note?.until>time&&!target)story=note.label+' · '+story
+ if(danger)story='⚠ '+disasters[danger.type]+' рядом · '+a.action
+ $('heroName').textContent=kindOf(a).name+' №'+a.id+' · '+role(kindOf(a))
+ $('heroStory').textContent=story
+ $('heroMood').textContent=animalMood(a)+' · '+sensesText(a)
+ $('heroMood').style.color=a.fear>=35?'#ffb08a':'#b4e1fd'
+ $('heroBody').textContent=bodyText(a.body)
+ $('heroCoat').textContent=coatInfo(a)+(a.originalCoat!=null?' · мутация':'')
+ $('heroData').textContent='Поколение '+a.gen+'   ·   Энергия '+Math.ceil(a.e)+'   ·   Вода '+Math.ceil(a.water)
+ const follow=1-Math.pow(.72,time-lastShot)
+ lastShot=time
+ const together=target&&Math.abs(target.x-a.x)<104&&Math.abs(target.y-a.y)<54
+ cameraX+=((together?(a.x+target.x)/2:a.x)-cameraX)*follow
+ cameraY+=((together?(a.y+target.y)/2:a.y)-cameraY)*follow
+ cameraX=Math.max(a.x-46,Math.min(a.x+46,cameraX))
+ cameraY=Math.max(a.y-22,Math.min(a.y+22,cameraY))
+ const x=Math.max(0,Math.min(360,Math.round(cameraX)-60))
+ const y=Math.max(0,Math.min(254,Math.round(cameraY)-33))
+ lens.imageSmoothingEnabled=false
+ lens.drawImage(scene,x,y,120,66,0,0,240,132)
+ const px=Math.round(a.x-x)*2,py=Math.round(a.y-y)*2
+ lens.beginPath();lens.arc(px,py,Math.max(16,(8+a.body.horns+a.body.ears)*a.body.size/50),0,2*Math.PI)
+ lens.strokeStyle='#173935';lens.lineWidth=4;lens.stroke()
+ lens.strokeStyle='#ffdf77';lens.lineWidth=2;lens.stroke()
+ if(view.zoom>1)return
+ c.save()
+ c.strokeStyle='#133b34aa';c.lineWidth=2;c.strokeRect(x,y,120,66)
+ c.strokeStyle='#fff4bf';c.lineWidth=1;c.setLineDash([5,4]);c.strokeRect(x+.5,y+.5,119,65)
+ c.restore()
+}
+$('cinemaToggle').onclick=()=>{
+ const panel=$('cinema')
+ panel.hidden=!panel.hidden
+ $('cinemaToggle').setAttribute('aria-expanded',String(!panel.hidden))
+ $('cinemaToggle').textContent=panel.hidden?'Показать крупный план':'Скрыть'
+ draw()
+}
+$('holdShot').onclick=()=>{pinned=!pinned;draw()}
+$('nextShot').onclick=()=>{pinned=false;chooseStar(animals());draw()}
+function followPicked(a){
+ if(a&&!$('cinema').hidden){cast(a);pinned=true}
+}
+function draw(){
+ const period=journal.interval*200
+ $('untilReport').textContent=period?'До отчёта · '+Math.ceil((period-time%period)/200)+' сут.':'Сводка доступна в любой момент'
+ c.drawImage(land,0,0);drawScars();drawFlora()
+$('berryCount').textContent=berries.length+' · ☠ '+berries.filter(b=>b.bad).length
+for(const b of berries){
+ c.globalAlpha=b.life<35?.55:1;drawBerry(c,b.x,b.y,b.bad)
+}
+c.globalAlpha=1
+drawDens()
+for(const r of eco.remains||[]){
+ const x=Math.round(r.x),y=Math.round(r.y),size=Math.max(2,Math.min(7,Math.ceil(r.amount/9)))
+ c.fillStyle=time-r.at>250?'#725342':'#a44e40';c.fillRect(x-2,y,size,3)
+ c.fillStyle='#efe4c9';c.fillRect(x-3,y-1,2,2)
+}
+groups.forEach((list,t)=>{$('n'+t).textContent=list.length;for(let a of list){
+ if(a.winter?.sleep)continue
+ if(a.winter?.fur>.4){
+  const x=Math.round(a.x),y=Math.round(a.y)
+  c.fillStyle='#f9f3dd';c.fillRect(x-5,y-3,10,6)
+  if(a.winter.fur>.75){c.fillRect(x-6,y-2,12,5);c.fillRect(x-4,y-4,8,2)}
+ }
+ if(!t&&a.life<90){c.fillStyle='#bd8534';c.fillRect(a.x-2,a.y-2,5,3);continue}
+ sprite(c,t,a.x,a.y,t&&Math.cos(a.angle)<0,t&&(a.vx||a.vy)&&Math.sin(time*.55+a.x*.07)>0?1:0,t?kindOf(a):null,a.coat,a.body)
+ if(t&&a.life?.cargo){
+  c.fillStyle='#a13b21'
+  c.fillRect(Math.round(a.x)-2,Math.round(a.y)-8,4,3)
+ }
+}})
+for(const pack of [groups[1],groups[2]])for(const a of pack){
+ if(a.female&&a.bornAt&&time-a.bornAt<32){
+  const x=Math.round(a.x),y=Math.round(a.y)-14
+  c.fillStyle='#e83458';c.fillRect(x-3,y,3,3);c.fillRect(x+1,y,3,3);c.fillRect(x-2,y+2,5,2);c.fillRect(x-1,y+4,3,1);c.fillRect(x,y+5,1,1)
+ }
+ if(a.winter.sleep||!a.mutant||a.age>=100)continue
+ const x=Math.round(a.x),y=Math.round(a.y)-10
+ c.fillStyle='#fffef7';c.fillRect(x-2,y-2,5,5)
+ c.fillStyle='#8442be';c.fillRect(x-1,y-2,3,5);c.fillRect(x-2,y-1,5,3)
+}
+atmosphere();sky();nightPanel();checkSpecies();showSpecies();markSpecies();populations();observe();showHealth();showAdaptation();winterInfo();waterDisplay();renderNetwork();showEvolution();showLearning();drawDisaster();drawSenses();film();showCoats();showBodies();renderView()
+
+}
+
+
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶　Пуск':'Ⅱ　Пауза'}
+document.querySelectorAll('[data-speed]').forEach(btn=>btn.onclick=()=>{speed=+btn.dataset.speed;document.querySelector('[data-speed].on').classList.remove('on');btn.classList.add('on')})
+$('look').onclick=()=>{select(-2);draw()}
+$('autoLife').onchange=()=>{eco.auto=$('autoLife').checked;save();draw()}
+let journal,reportAction=null,resumeAfter=false
+function newJournal(){
+ const all=animals()
+ return {since:time,interval:Number($('interval').value||20),peak:all.length,peakAt:time,generation:Math.max(0,...all.map(a=>a.gen)),total:all.length,
+  first:all.length>0,had:all.length>0,loss:{},events:[],annualLog:true,seen:{},series:[census()],stride:50,disasters:0,lastDay:all.length}
+}
+function census(){return [time,...groups.slice(1).map(g=>g.length)]}
+// A tick ending a day or year belongs to the reporting period just completed.
+function eventYear(at){return Math.max(1,Math.ceil(at/4000))}
+function eventDay(at){return Math.max(1,Math.ceil(at/200))}
+function upgradeJournal(){
+ if(journal.annualLog)return
+ if(journal.leader)journal.events.push(journal.leader)
+ delete journal.leader
+ journal.annualLog=true
+ journal.partialThrough=time
+ journal.seen={}
+ for(const e of journal.events)journal.seen[e.tag]=Math.max(journal.seen[e.tag]||0,eventYear(e.at))
+}
+function remember(tag,title,detail,score,at=time){
+ journal.events.push({tag,title,detail,at})
+}
+function firstEvent(tag,title,detail,score){
+ const year=eventYear(time)
+ if(journal.seen[tag]===year)return
+ journal.seen[tag]=year
+ remember(tag,title,detail,score)
+}
+function logBaby(a){
+ const name=kindOf(a).name+' №'+a.id
+ journal.generation=Math.max(journal.generation,a.gen)
+ firstEvent('birth','Первое рождение за год',name+' от родителей №'+a.parentId+' и №'+a.otherId+'.',43)
+ if(nocturnal(a))firstEvent('night','Появилось ночное животное',name+' активнее в темноте. Ночное зрение '+a.eyes+' из 3.',72)
+ if(a.bodyChange)firstEvent('body','Изменилось строение тела',name+' · '+a.bodyChange+'.',58)
+ if(a.eyes===3||a.hearing===4||a.smell===4)firstEvent('senses','Предельная острота чувств',name+' · '+(a.eyes===3?'ночное зрение 3/3':a.hearing===4?'слух 4/4':'обоняние 4/4')+'.',70)
+ if(a.added>0)firstEvent('brain','Выросла нейросеть',name+' унаследовал сеть с дополнительными нейронами. Теперь их в скрытом слое '+a.brain.h.length+'.',49)
+}
+function recordLoss(cause){journal.loss[cause]=(journal.loss[cause]||0)+1}
+function logDisaster(h){
+ const kind=disasters[h.type]+(h.manual?' · вызвано вручную':'')
+ remember('disaster',kind,'Задето животных — '+Object.keys(h.hit).length+', погибло — '+h.dead+', уничтожено растений — '+h.lost+'.',Math.min(110,40+12*h.dead+Math.floor(h.lost/5)),h.start)
+}
+function updateJournal(){
+ const j=journal,n=groups[1].length+groups[2].length
+ if(j.peakYear!==eventYear(time)){
+  j.peakYear=eventYear(time)
+  j.yearPeak=n
+  j.yearPeakAt=time
+ }
+ if(n>j.yearPeak){j.yearPeak=n;j.yearPeakAt=time}
+ if(time%4000===0)remember('yearPeak','Пик численности за год','На поляне было животных — '+j.yearPeak+'.',80,j.yearPeakAt)
+ if(n>j.peak){j.peak=n;j.peakAt=time}
+ if(n&&!j.had)remember(j.first?'return':'origin',j.first?'Жизнь вернулась':'Первые животные на поляне','Зайцы и лисы по происхождению — '+groups.slice(1).map(g=>g.length).join(' / ')+'.',82)
+ if(n)j.generation=Math.max(j.generation,1)
+ if(!n&&j.had)remember('collapse','Поляна опустела','Не осталось ни одного животного.'+(eco.auto?' Миграция включена.':''),130)
+ const extinctNow=!n&&j.had
+ j.first||=n>0;j.had=n>0;j.total=n
+ if(time%j.stride===0){
+  j.series.push(census())
+  if(j.series.length>320){j.series=j.series.filter((v,i)=>i%2===0);j.stride*=2}
+ }
+ if(time%200===0){
+  const before=j.lastDay
+  if(before>=10&&n<=before*.6)remember('drop','Резкий спад','За сутки численность упала с '+before+' до '+n+' животных.',70+Math.round(30*(1-n/before)),time-1)
+  if(before>=3&&before<=12&&n>=before*2)remember('rebound','Популяция восстановилась','За сутки число животных выросло с '+before+' до '+n+'.',68,time-1)
+  j.lastDay=n
+ }
+ if(preparing||$('recap').open)return
+ if(extinctNow&&!eco.auto)openReport('На поляне не осталось животных')
+ else if(j.interval&&time>0&&time%(j.interval*200)===0)openReport('Завершён год '+time/4000)
+}
+function reportText(parent,tag,value){
+ const node=document.createElement(tag);node.textContent=value;parent.append(node);return node
+}
+function reportGraph(){
+ const points=journal.series.slice()
+ if(points.at(-1)[0]===time)points.pop()
+ points.push(census())
+ const ctx=$('runChart').getContext('2d')
+ const max=Math.max(5,...points.flatMap(p=>p.slice(1)))
+ ctx.clearRect(0,0,720,154);ctx.font='14px Segoe UI';ctx.fillStyle='#496454'
+ for(const n of [0,Math.round(max/2),max]){
+  const y=122-n/max*105
+  ctx.fillText(String(n),4,y+4);ctx.strokeStyle='#dfe6db';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(710,y);ctx.stroke()
+ }
+ ctx.fillText('День '+(1+Math.floor(journal.since/200)),38,145)
+ if(time-journal.since>=200)ctx.fillText('День '+eventDay(time),620,145)
+ const legend=$('chartLegend');legend.innerHTML=''
+ for(let t=1;t<=2;t++){
+  ctx.beginPath();ctx.strokeStyle=colors[t];ctx.lineWidth=2.7
+  for(const [i,p] of points.entries()){
+   const x=38+668*(p[0]-journal.since)/Math.max(1,time-journal.since),y=122-p[t]/max*105
+   if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)
+   if(i===points.length-1){ctx.fillStyle=colors[t];ctx.fillRect(x-3,y-3,6,6)}
+  }
+  ctx.stroke()
+  const label=reportText(legend,'span','')
+  reportText(label,'i','').style.background=colors[t]
+  reportText(label,'span',' '+names[t]+' · '+groups[t].length)
+ }
+}
+function renderTimeline(history){
+ const current=eventYear(time)
+ $('yearEvents').textContent='За год '+current
+ $('yearEvents').setAttribute('aria-pressed',String(!history))
+ $('allEvents').setAttribute('aria-pressed',String(history))
+ const timeline=$('highlights')
+ timeline.replaceChildren()
+ const grouped=new Map()
+ for(const e of journal.events){
+  const year=eventYear(e.at)
+  if(!history&&year!==current)continue
+  if(!grouped.has(year))grouped.set(year,[])
+  grouped.get(year).push(e)
+ }
+ const visible=history?journal.events:grouped.get(current)||[]
+ const count=tag=>visible.filter(e=>e.tag===tag).length
+ const partial=journal.partialThrough&&(history||current<=eventYear(journal.partialThrough))
+ $('yearSummary').textContent='Новых видов — '+count('branch')+' · Впервые дали потомство — '+count('firstLitter')+' · Вымерло — '+count('extinct')+
+  (partial?' · До обновления сохранилась только часть событий.':'')
+ if(!visible.length)reportText(timeline,'p','За этот период ещё нет записей.')
+ for(const year of [...grouped.keys()].sort((a,b)=>b-a)){
+  const events=grouped.get(year).sort((a,b)=>a.at-b.at)
+  const section=history?reportText(timeline,'details',''):timeline
+  if(history){
+   reportText(section,'summary','Год '+year+' · Событий — '+events.length)
+   section.open=year===current
+  }
+  for(const e of events){
+   const row=reportText(section,'article','')
+   reportText(row,'small','День '+eventDay(e.at))
+   const info=reportText(row,'div','')
+   reportText(info,'b',e.title)
+   reportText(info,'p',e.detail)
+  }
+ }
+}
+$('yearEvents').onclick=()=>renderTimeline(false)
+$('allEvents').onclick=()=>renderTimeline(true)
+function renderReport(reason){
+ const j=journal,all=animals(),evolved=species.filter(k=>k?.parent)
+ const lost=evolved.filter(k=>k.died).length
+ const live=new Set(all.map(a=>a.sid))
+ const duration=Math.floor(time/200)
+ $('reportTime').textContent=reason+' · Полных суток '+duration
+ $('recapTitle').textContent='Статистика'
+ const metrics=$('runNumbers');metrics.innerHTML=''
+ for(const [label,value] of [['Животных сейчас',all.length],['Родилось всего',births],['Всего новых видов',evolved.length],['Поколение, макс.',j.generation||'—']]){
+  const card=reportText(metrics,'div','');reportText(card,'b',value);reportText(card,'span',label)
+ }
+ const predators=all.filter(predator).length
+ $('reportNote').textContent='Живых видов — '+live.size+'. Новых видов с потомством — '+species.slice(3).filter(k=>k.offspring>0).length+'. Вымерло новых видов — '+lost+'. Хищников — '+predators+', травоядных — '+(all.length-predators)+'.'+
+  (j.first?' Пик численности — '+j.peak+' (день '+(1+Math.floor(j.peakAt/200))+').':'')+
+  (j.migrated?'\nСуммарные рождения, потери, мутации и рекорд поколений включают историю до обновления. Пик пересчитан по графику.':'')+
+  (j.since?'\nСтарая поляна. График, рекорды, потери и хроника ведутся с '+(1+Math.floor(j.since/200))+'-го дня.':'')
+ reportGraph()
+ renderTimeline(false)
+ const deaths=Object.entries(j.loss).sort((a,b)=>b[1]-a[1])
+ $('losses').textContent='Мутации признаков — '+mutations+' · Мутации нейросетей — '+neuralMutations+'\nЗавершённые бедствия — '+j.disasters+' · Погибло животных — '+Object.values(j.loss).reduce((s,n)=>s+n,0)+'\n'+deaths.map(([cause,n])=>cause+' — '+n).join(' · ')
+}
+function openReport(reason,action=null){
+ if($('recap').open)return
+ resumeAfter=!paused;reportAction=action
+ if(!paused)$('pause').onclick()
+ save()
+ renderReport(reason)
+ $('resetWarning').textContent=action==='restart'?'Карта, растения, время года и погода сохранятся. Появятся 24 зайца и 6 лис с новыми нейросетями. История наблюдений сбросится.':action?'Новая карта заменит прежнюю. Растения, животные, их нейросети и история наблюдений создаются заново.':demo?'Демонстрация без сохранения':''
+ $('continueRun').textContent=action?'Отмена':'Продолжить'
+ $('replaceRun').hidden=!action
+ $('replaceRun').textContent=action==='restart'?'Заселить эту карту заново':'Создать новый мир'
+ $('recap').showModal()
+ $('recap').querySelector('.reportBody').scrollTop=0
+}
+function closeReport(play){
+ $('recap').close()
+ reportAction=null
+ if(play&&paused)$('pause').onclick()
+}
+$('recap').oncancel=e=>{e.preventDefault();closeReport(resumeAfter)}
+$('exitReport').onclick=()=>closeReport(resumeAfter)
+$('continueRun').onclick=()=>closeReport(reportAction?resumeAfter:true)
+$('review').onclick=()=>openReport('Текущая сводка')
+$('interval').onchange=()=>{journal.interval=Number($('interval').value);save();draw()}
+$('replaceRun').onclick=()=>{
+ if(!reportAction)return
+ const keepWorld=reportAction==='restart'
+ closeReport(false);select(-2);remaining=0;reset(false,keepWorld)
+ if(paused)$('pause').onclick()
+ save();draw()
+}
+$('empty').onclick=()=>openReport('Сброс эволюции на этой карте','restart')
+$('reset').onclick=()=>openReport('Перед сменой мира','reset')
+const view={x:0,y:0,zoom:1}
+let dragging=null,ignoreClick=false
+function renderView(){
+ const {x,y,zoom}=view
+ screenCtx.imageSmoothingEnabled=false
+ screenCtx.drawImage(scene,x,y,480/zoom,320/zoom,0,0,480,320)
+}
+function moveView(x,y){
+ view.x=Math.min(480-480/view.zoom,Math.max(0,x))
+ view.y=Math.min(320-320/view.zoom,Math.max(0,y))
+}
+function meadowPoint(e){
+ const r=w.getBoundingClientRect()
+ return {x:view.x+(e.clientX-r.left)*480/r.width/view.zoom,y:view.y+(e.clientY-r.top)*320/r.height/view.zoom}
+}
+function setZoom(value,e){
+ const old=view.zoom
+ const pivot=e?meadowPoint(e):{x:view.x+240/old,y:view.y+160/old}
+ view.zoom=Math.min(8,Math.max(1,value))
+ if(view.zoom<1.001)view.zoom=1
+ moveView(pivot.x-(pivot.x-view.x)*old/view.zoom,pivot.y-(pivot.y-view.y)*old/view.zoom)
+ w.dataset.zoom=view.zoom
+ w.style.touchAction=view.zoom===1?'pan-y':'none'
+ $('zoomLevel').textContent=Math.round(100*view.zoom)+'%'
+ $('zoomOut').disabled=$('fitMap').disabled=view.zoom===1
+ $('zoomIn').disabled=view.zoom===8
+ w.style.cursor=view.zoom>1&&aimed<0?'grab':'crosshair'
+ if(aimed>=0)aimPoint=e?meadowPoint(e):null
+}
+function changeZoom(value,e){
+ if(dragging)return
+ setZoom(value,e)
+ draw()
+}
+$('zoomIn').onclick=()=>changeZoom(view.zoom*1.25)
+$('zoomOut').onclick=()=>changeZoom(view.zoom/1.25)
+$('fitMap').onclick=()=>changeZoom(1)
+w.onwheel=e=>{
+ if(e.ctrlKey||e.metaKey||!e.deltaY)return
+ e.preventDefault()
+ const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?320:1)
+ changeZoom(view.zoom*Math.pow(1.25,-clip(delta,100)/100),e)
+}
+w.onpointerdown=e=>{
+ if(e.button!==0&&e.button!==1||dragging)return
+ ignoreClick=false
+ if(view.zoom===1)return
+ if(e.button===1)e.preventDefault()
+ dragging={id:e.pointerId,x:e.clientX,y:e.clientY,startX:view.x,startY:view.y,moved:false}
+ w.setPointerCapture(e.pointerId)
+}
+w.onpointermove=e=>{
+ const d=dragging
+ if(d){
+  if(e.pointerId!==d.id)return
+  const dx=e.clientX-d.x,dy=e.clientY-d.y
+  if(!d.moved&&Math.hypot(dx,dy)<4)return
+  d.moved=true
+  w.style.cursor='grabbing'
+  const r=w.getBoundingClientRect()
+  moveView(d.startX-dx*480/r.width/view.zoom,d.startY-dy*320/r.height/view.zoom)
+  if(aimPoint){aimPoint=null;draw()}else renderView()
+  return
+ }
+ if(aimed<0||e.pointerType==='touch')return
+ aimPoint=meadowPoint(e)
+ if(paused)draw()
+}
+function endDrag(e){
+ if(!dragging||e.pointerId!==dragging.id)return
+ ignoreClick=dragging.moved||e.type==='pointercancel'
+ dragging=null
+ w.style.cursor=view.zoom>1&&aimed<0?'grab':'crosshair'
+ if(aimed>=0&&e.type==='pointerup'){aimPoint=meadowPoint(e);draw()}
+}
+w.onpointerup=w.onpointercancel=w.onlostpointercapture=endDrag
+w.onpointerleave=()=>{if(aimPoint){aimPoint=null;draw()}}
+w.onclick=e=>{
+if(ignoreClick){ignoreClick=false;return}
+const {x,y}=meadowPoint(e)
+if(aimed>=0){
+ startDisaster(aimed,{x,y})
+ aimPoint=null;draw();return
+}
+if(selected<0){
+ const picked=nearest({x,y},animals(),6)||animals().find(a=>a.winter.den&&distance({x,y},a.winter.den)<8)||nearest({x,y},animals(),12)
+ if(picked){if(selected===-2){if($('cinema').hidden)$('cinemaToggle').onclick();followPicked(picked);draw();if(view.zoom===1)$('director').scrollIntoView({block:'nearest'});return}tracked=picked;followPicked(picked);$('hint').textContent='Нажми на животное';draw()}
+ else $('hint').textContent='Нажми ближе к животному'
+ return
+}
+if(!free(x,y)){$('hint').textContent='Выбери сушу без камней';return}
+if(selected===3||selected===4){
+ const n=plantBerries(x,y,selected===4)
+ $('hint').textContent=n?'Добавлено ягод — '+n:berries.length>=260?'На карте уже 260 ягод':'Выбери свободное место'
+ draw();return
+}
+select(selected);const type=selected;let n=groups[type].length;spawn(type,x,y);if(!selected)for(let j=0;j<5;j++)spawn(0,x+rand(32)-16,y+rand(32)-16)
+if(type&&n!==groups[type].length){journal.first=journal.had=true;journal.generation=Math.max(1,journal.generation);const size=animals().length;if(size>journal.peak){journal.peak=size;journal.peakAt=time}}
+if(n===groups[type].length)$('hint').textContent='Достигнут предел численности';draw()}
+if(demo){
+ $('introTitle').textContent=originDemo?'Заселение пустой поляны':'Пример без сохранения'
+ $('introText').textContent=originDemo?'Следи, как растёт трава и приходят первые животные.':disasterDemo?'Катастрофы повторяются по кругу.':'Нажми «Пуск», чтобы продолжить наблюдение. Новые виды отмечены на карте.'
+ $('welcome').hidden=false
+
+ $('saveState').textContent='Пример без сохранения'
+ $('threshold').value=2;$('rate').value=80;$('neuralRate').value=80
+ for(const id of ['threshold','rate','neuralRate'])$(id).oninput()
+ preparing=true;reset(originDemo)
+ if(recapDemo){
+  $('freeze').checked=false
+  $('introText').textContent='Открой «Статистику», чтобы снова увидеть хронику.'
+  while(time<1300)step()
+ }else if(sensesDemo){
+  $('freeze').checked=false;$('senseMap').checked=true
+  $('introTitle').textContent='Ночная охота · пример без сохранения'
+  $('introText').textContent='Точки на траве показывают запах добычи. Внизу видна камера охотника. Нажми «Пуск», чтобы продолжить.'
+  while(time<2000&&!(darkness()>.6&&animals().some(a=>a.sniffing)))step()
+  const hunter=animals().find(a=>a.sniffing)
+  if(hunter)followPicked(hunter)
+ }else if(nightDemo){
+  $('nightLink').hidden=true
+  $('freeze').checked=false
+  $('introTitle').textContent='Ночная эволюция · пример без сохранения'
+  $('introText').textContent='Камера под поляной закреплена за ночным животным. Нажми «Пуск», чтобы увидеть его поведение до рассвета и после.'
+  while(time<3200&&!(time%200>=130&&time%200<165&&animals().some(a=>nocturnal(a)&&a.eyes>=2)))step()
+  const nightAnimal=animals().find(a=>nocturnal(a)&&a.eyes>=2)
+  if(nightAnimal){followPicked(nightAnimal);focusSpecies=nightAnimal.sid}
+ }else if(originDemo){
+  $('freeze').checked=false
+  $('originLink').hidden=false
+ }else if(bodyDemo){
+  $('bodyDemoLink').hidden=true
+  $('freeze').checked=false
+  while(time<930)step()
+  const featured=animals().sort((a,b)=>bodyScore(b)-bodyScore(a))[0]
+  function bodyScore(a){return bodyKeys.reduce((s,k)=>s+Number(a.body[k]!==baseBody[k]),0)+a.body.horns*2.5}
+  followPicked(featured)
+ }else if(disasterDemo){$('disasterLink').hidden=true;$('freeze').checked=false;startDisaster(0)}else if(winterDemo){
+
+  $('winterLink').hidden=true
+  $('freeze').checked=false
+  time=2000;landscape();journal=newJournal()
+  while(time<3170)step()
+  const active=animals().find(predator)||animals()[0]
+  if(active){select(-1);tracked=active;followPicked(active);focusSpecies=active.sid}
+ }else if(foxDemo){
+
+  while(time<6000&&!groups[2].some(a=>a.parentId))step()
+  const kit=groups[2].find(a=>a.parentId)
+  if(kit){
+   $('introText').textContent='В камере новорождённый лисёнок. Нажми «Пуск», чтобы понаблюдать за семьёй.'
+   focusSpecies=kit.sid
+   followPicked(kit)
+  }
+ }else{
+  while(time<1200)step()
+  focusSpecies=animals().find(a=>a.gen>1)?.sid||1
+ }
+ preparing=false
+ if(!originDemo&&!disasterDemo&&!paused)$('pause').onclick()
+}else{reset();restore()}
+draw()
+if(recapDemo)openReport('Пример эволюции')
+let last=performance.now(),remaining=0
+function frame(now){if(!paused){remaining+=Math.min(200,now-last)*speed;if(remaining>=50){while(!paused&&remaining>=50){step();remaining-=50}if(paused)remaining=0;draw()}}last=now;requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
+
