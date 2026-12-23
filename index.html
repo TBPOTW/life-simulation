@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Life simulation</title>
+<title>Forest Glade</title>
 <link rel="icon" type="image/png" sizes="32x32" href="fox-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="fox-180.png">
@@ -152,8 +152,82 @@ aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
 [data-theme=dark] #day{background:#284640!important;color:#e7f4df!important}
 [data-theme=dark] :focus-visible{outline:2px solid #ffda81;outline-offset:2px}
 @media(max-width:720px){header .tools{order:3;flex:1 0 100%}#reset{margin-left:0}#evolution{overflow:auto}}
+
+.touchHelp,#moreTools{display:none}
+#climateBox #weatherToggle{color:inherit;background:transparent;border:0;padding:0;text-align:left;font-size:inherit}
+#weatherToggle:disabled{cursor:default;opacity:1}
+@media(max-width:720px){
+ #climateBox #weatherToggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;font-size:15px}
+ #weatherToggle::after{content:"▾";font-size:18px}
+ #weatherToggle[aria-expanded=true]::after{content:"▴"}
+ #climateBox:not(.expanded) :is(#weather,#effects,.bar:has(#winterTotals)){display:none}
+ #winterTotals{text-wrap:balance}
+ #mapViewTools .touchHelp{font-size:12px}
+}
+#world{-webkit-touch-callout:none;-webkit-user-select:none}
+[data-theme=dark] #mind{background:#23433b!important}
+[data-theme=dark] #waterPanel{color:#96defc!important}
+@media (any-pointer:coarse){
+ .touchHelp{display:block}
+ .mouseHelp{display:none}
+ button,select{touch-action:manipulation}
+ #mapViewTools button{min-width:44px;min-height:44px}
+}
+@media(max-width:720px){
+ main{padding:10px 12px max(22px,env(safe-area-inset-bottom))}
+ header{gap:8px;margin:0 0 7px}
+ h1{font-size:clamp(25px,7vw,32px)}
+ header .tools{display:grid;grid-template-columns:minmax(84px,1.8fr) repeat(4,minmax(42px,1fr));gap:5px}
+ button,.preferences button,#mapViewTools button,#modes button,#director button,#neuro button,#hazardTools button,#bodyList button{min-height:42px;padding:7px 9px;font-size:14px}
+ .preferences button{min-width:42px}
+ header .tools button{min-width:0;padding:6px 3px}
+ #pause{min-width:0}
+ #moreTools{display:block;font-size:19px}
+ #reset,#empty{font-size:14px;margin:0}
+ #reset{grid-column:1/3}
+ #empty{grid-column:3/-1}
+ main:not(.expanded) :is(#reset,#empty,#runBar label){display:none}
+ #runBar{gap:6px 10px;margin:0 0 6px;justify-content:space-between;font-size:13px}
+ #runBar label{order:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:5px}
+ #untilReport{flex:1;text-align:right}
+ #fieldGuide{margin:6px 0 10px}
+ #fieldGuide>summary{font-size:16px}
+ #fieldGuide summary,#toolsPanel summary{padding:10px 8px;min-height:40px}
+ #welcome,#adaptPanel,#spotlight,aside{padding:12px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .grid>*{min-width:0}
+ #climateBox .bar{gap:5px;font-size:13px}
+ #weather,#animal,#runBar select{font-size:16px;max-width:100%;min-height:40px}
+ #weather{width:100%;padding:5px}
+ #effects,#winterTotals,#hint{font-size:13px}
+ #modes{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 0}
+ #day{grid-column:1/-1;grid-row:1;margin:0;text-align:center}
+ #toolsPanel{margin:1px 0}
+ #add{display:grid;grid-template-columns:repeat(6,1fr)}
+ #add button{grid-column:span 2;min-width:0}
+ #add button:nth-child(n+4){grid-column:span 3}
+ #mapViewTools{margin:0 0 6px;gap:4px}
+ #mapViewTools .tools{width:100%;gap:6px}
+ #mapViewTools button{min-width:44px}
+ #zoomIn,#zoomOut{font-size:20px!important}
+ #fitMap{margin-left:auto;flex:1;max-width:52%}
+ #world{border-radius:12px}
+ #director{padding:9px}
+ #director .bar{gap:4px}
+ #director .bar b{font-size:14px}
+ #animal{width:100%;order:3}
+ #cards,#heroData,#notice,#feedback,#probe,#mind,#recap{overflow-wrap:anywhere}
+ #evolution{padding:10px}
+ #evolution table{font-size:12px}
+ #evolution td,#evolution th{overflow-wrap:anywhere}
+ #recap{max-height:96dvh}
+ .reportFoot{gap:5px}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ #world{width:min(100%,135dvh);margin:auto}
+}
 </style>
-<main><header><h1 lang="en">Life simulation</h1><div class="tools"><button id="pause">Ⅱ　Пауза</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button><button id="reset" title="Новая карта и новое поколение животных">Новый мир</button><button id="empty" title="Оставить карту и заново заселить её животными">Заселить заново</button></div><div class="preferences"><button id="language" type="button">EN</button><button id="theme" type="button">☾</button></div></header><div id="runBar">
+<main><header><h1 lang="en">Forest Glade</h1><div class="tools"><button id="pause">Ⅱ　Пауза</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button><button id="moreTools" aria-label="Настройки мира и отчётов" aria-expanded="false" aria-controls="reset empty interval">⋯</button><button id="reset" title="Новая карта и новое поколение животных">Новый мир</button><button id="empty" title="Оставить карту и заново заселить её животными">Заселить заново</button></div><div class="preferences"><button id="language" type="button">EN</button><button id="theme" type="button">☾</button></div></header><div id="runBar">
  <button id="review">Статистика</button>
  <label>Показывать статистику <select id="interval" aria-label="Как часто показывать итоги"><option value="20">Каждый год</option><option value="40">Каждые 2 года</option><option value="60">Каждые 3 года</option><option value="0">По запросу</option></select></label>
  <span id="untilReport"></span>
@@ -238,9 +312,9 @@ aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
   <p>Обычная поляна сохраняется в этом браузере каждые игровые сутки. При следующем открытии той же страницы восстанавливаются животные, их опыт и история мира. Строка состояния сообщает, удалось ли сохранение. Ссылки на примеры открывают демонстрации без записи в основной мир.</p>
  </details>
 </details>
-<div class="grid"><section><div id="map"><div id="climateBox"><div class="bar" style="margin:0"><strong id="forecast"></strong><select id="weather" aria-label="Управление погодой"><option value="-1">Погода автоматически</option><option value="0">Ясно</option><option value="1">Дождь</option><option value="2">Гроза</option><option value="3">Туман</option><option value="4">Засуха</option><option value="5">Снег</option><option value="6">Метель</option></select></div><p id="effects"></p><div class="bar" style="margin:7px 0"><b id="warning" role="status"></b></div><div class="bar" style="margin:6px 0 0"><b id="winterTotals"></b></div></div><div class="tools" id="modes"><button id="look">Наблюдать</button><button id="watch">Нейросеть</button><strong id="day"></strong></div>
+<div class="grid"><section><div id="map"><div id="climateBox"><div class="bar" style="margin:0"><button id="weatherToggle" aria-expanded="false" aria-controls="weather effects winterTotals"><strong id="forecast"></strong></button><select id="weather" aria-label="Управление погодой"><option value="-1">Погода автоматически</option><option value="0">Ясно</option><option value="1">Дождь</option><option value="2">Гроза</option><option value="3">Туман</option><option value="4">Засуха</option><option value="5">Снег</option><option value="6">Метель</option></select></div><p id="effects"></p><div class="bar" style="margin:7px 0"><b id="warning" role="status"></b></div><div class="bar" style="margin:6px 0 0"><b id="winterTotals"></b></div></div><div class="tools" id="modes"><button id="look">Наблюдать</button><button id="watch">Нейросеть</button><strong id="day"></strong></div>
 <details id="toolsPanel"><summary>Животные, растения и стихии</summary><hr><h2>Добавить на поляну</h2><div id="add"></div><div id="hazardTools" class="tools" role="group" aria-label="Вызвать катастрофу"><b>Вызвать</b><button id="strike0">☄️ Метеорит</button><button id="strike1">🌊 Смерч</button><button id="strike2">🌪️ Торнадо</button><button id="strike3">⚡ Молнию</button><button id="cancelAim" hidden>Отмена</button></div></details><div id="aimHelp" hidden></div><div id="mapViewTools">
- <span>Колесо — масштаб · Зажми левую кнопку и перетащи карту</span>
+ <span class="touchHelp">Два пальца — масштаб · Один — сдвиг при увеличении</span><span class="mouseHelp">Колесо — масштаб · Зажми левую кнопку и перетащи карту</span>
  <div class="tools"><button id="zoomOut" aria-label="Отдалить">−</button><output id="zoomLevel">100%</output><button id="zoomIn" aria-label="Приблизить">+</button><button id="fitMap">Вся поляна</button></div>
 </div><canvas id="world" width="480" height="320" aria-label="Поляна с зайцами и лисами"></canvas><p id="hint"></p><div id="director"><div class="bar"><b>Камера наблюдения</b><button id="cinemaToggle" aria-controls="cinema" aria-expanded="true">Скрыть</button></div>
 <div id="cinema"><canvas id="lens" width="240" height="132" aria-label="Животное крупным планом"></canvas>
@@ -309,6 +383,8 @@ aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
 <hr><h2>Размножение</h2><p id="pop1"></p><p id="pop2"></p><p id="foxInfo" style="color:#875020"></p><p id="family" style="color:#973e56"></p></details><details class="fold"><summary>Карта и перезапуск</summary><p>«Новый мир» создаёт другую карту. «Заселить заново» сохраняет ландшафт, растения, погоду и сезон. Оба режима начинают новую симуляцию с 24 зайцами и 6 лисами. В грозу и метель сытые животные пережидают непогоду под деревьями. В лесу слабее ветер, на болотах животные замедляются, на песке быстрее теряют воду. Камни непроходимы. Выбери животное или корм и нажми на луг. Кнопка «Ягоды» высаживает до пяти ягод за раз.</p></details></aside></div></main>
 <script>
 const englishText={
+ "Настройки мира и отчётов":"World and report settings",
+ "Два пальца — масштаб · Один — сдвиг при увеличении":"Pinch to zoom · Drag to pan when zoomed in",
  "Нажми на животное, чтобы следить за ним.": "Click an animal to follow it.",
  "Следи, как растёт трава и приходят первые животные.": "Watch grass grow and the first animals arrive.",
  "Выбери животное. Круг показывает дальность поиска еды, линия — направление движения.": "Select an animal. The circle shows its food search range and the line shows its direction of travel.",
@@ -2227,7 +2303,7 @@ function drawFlora(){
  $('originStatus').textContent=eco.auto?'Пришло животных — '+(eco.arrivals||0)+' · '+(eco.message||'Границы открыты'):'Миграция отключена'
 }
 function reset(empty=false,keepWorld=false){
- dragging=null;ignoreClick=false;setZoom(1)
+ fingers.clear();pinch=null;dragging=null;ignoreClick=false;setZoom(1)
  star=null;pinned=false;recentStars=[]
  const grass=keepWorld?groups[0]:[]
  if(keepWorld){
@@ -4015,6 +4091,23 @@ $('replaceRun').onclick=()=>{
 }
 $('empty').onclick=()=>openReport('Сброс эволюции на этой карте','restart')
 $('reset').onclick=()=>openReport('Перед сменой мира','reset')
+const narrowScreen=matchMedia('(max-width:720px)')
+function syncWeatherMenu(){
+ const button=$('weatherToggle')
+ button.disabled=!narrowScreen.matches
+ button.setAttribute('aria-expanded',String(button.disabled||$('climateBox').classList.contains('expanded')))
+}
+$('weatherToggle').onclick=()=>{
+ $('climateBox').classList.toggle('expanded')
+ syncWeatherMenu()
+}
+narrowScreen.addEventListener('change',syncWeatherMenu)
+syncWeatherMenu()
+$('moreTools').onclick=()=>{
+ const expanded=mainUI.classList.toggle('expanded')
+ $('moreTools').setAttribute('aria-expanded',String(expanded))
+ $('moreTools').textContent=expanded?'×':'⋯'
+}
 const view={x:0,y:0,zoom:1}
 let dragging=null,ignoreClick=false
 function renderView(){
@@ -4030,22 +4123,22 @@ function meadowPoint(e){
  const r=w.getBoundingClientRect()
  return {x:view.x+(e.clientX-r.left)*480/r.width/view.zoom,y:view.y+(e.clientY-r.top)*320/r.height/view.zoom}
 }
-function setZoom(value,e){
+function setZoom(value,e,anchor){
  const old=view.zoom
  const pivot=e?meadowPoint(e):{x:view.x+240/old,y:view.y+160/old}
  view.zoom=Math.min(8,Math.max(1,value))
  if(view.zoom<1.001)view.zoom=1
- moveView(pivot.x-(pivot.x-view.x)*old/view.zoom,pivot.y-(pivot.y-view.y)*old/view.zoom)
+ const focus=anchor||pivot
+ moveView(focus.x-(pivot.x-view.x)*old/view.zoom,focus.y-(pivot.y-view.y)*old/view.zoom)
  w.dataset.zoom=view.zoom
- w.style.touchAction=view.zoom===1?'pan-y':'none'
  $('zoomLevel').textContent=Math.round(100*view.zoom)+'%'
  $('zoomOut').disabled=$('fitMap').disabled=view.zoom===1
  $('zoomIn').disabled=view.zoom===8
  w.style.cursor=view.zoom>1&&aimed<0?'grab':'crosshair'
- if(aimed>=0)aimPoint=e?meadowPoint(e):null
+ if(aimed>=0)aimPoint=e&&!anchor?meadowPoint(e):null
 }
 function changeZoom(value,e){
- if(dragging)return
+ if(dragging||fingers.size)return
  setZoom(value,e)
  draw()
 }
@@ -4058,8 +4151,38 @@ w.onwheel=e=>{
  const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?320:1)
  changeZoom(view.zoom*Math.pow(1.25,-clip(delta,100)/100),e)
 }
+// Keep a world-space anchor under the midpoint, even when both fingers move.
+const fingers=new Map()
+let pinch=null
+function fingerPair(){
+ const [a,b]=fingers.values()
+ return {clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,
+  gap:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+}
+function restartTouch(moved){
+ dragging=null
+ pinch=null
+ if(fingers.size>=2){
+  const pair=fingerPair()
+  pinch={anchor:meadowPoint(pair),gap:pair.gap,zoom:view.zoom}
+  ignoreClick=true
+ }else if(fingers.size===1){
+  const [point]=fingers.values()
+  dragging={id:point.pointerId,x:point.clientX,y:point.clientY,startX:view.x,startY:view.y,
+   pageY:window.scrollY,scrollPage:!moved&&view.zoom===1,moved}
+ }
+}
+w.oncontextmenu=e=>{if(fingers.size)e.preventDefault()}
 w.onpointerdown=e=>{
- if(e.button!==0&&e.button!==1||dragging)return
+ if(e.pointerType==='touch'){
+  if(dragging&&!fingers.size)return
+  w.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,e)
+  ignoreClick=fingers.size>1
+  restartTouch(false)
+  return
+ }
+ if(e.button!==0&&e.button!==1||dragging||fingers.size)return
  ignoreClick=false
  if(view.zoom===1)return
  if(e.button===1)e.preventDefault()
@@ -4067,23 +4190,42 @@ w.onpointerdown=e=>{
  w.setPointerCapture(e.pointerId)
 }
 w.onpointermove=e=>{
+ if(fingers.has(e.pointerId)){
+  fingers.set(e.pointerId,e)
+  if(pinch){
+   const pair=fingerPair()
+   setZoom(pinch.zoom*pair.gap/pinch.gap,pair,pinch.anchor)
+   renderView()
+   return
+  }
+ }
  const d=dragging
  if(d){
   if(e.pointerId!==d.id)return
   const dx=e.clientX-d.x,dy=e.clientY-d.y
-  if(!d.moved&&Math.hypot(dx,dy)<4)return
+  if(!d.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?7:4))return
   d.moved=true
+  if(d.scrollPage){
+   window.scrollTo(window.scrollX,d.pageY-dy)
+   return
+  }
   w.style.cursor='grabbing'
   const r=w.getBoundingClientRect()
   moveView(d.startX-dx*480/r.width/view.zoom,d.startY-dy*320/r.height/view.zoom)
   if(aimPoint){aimPoint=null;draw()}else renderView()
   return
  }
- if(aimed<0||e.pointerType==='touch')return
+ if(aimed<0||e.pointerType==='touch'||pinch)return
  aimPoint=meadowPoint(e)
  if(paused)draw()
 }
 function endDrag(e){
+ if(fingers.delete(e.pointerId)){
+  ignoreClick=ignoreClick||!!pinch||!!dragging?.moved||e.type!=='pointerup'
+  restartTouch(ignoreClick)
+  if(!fingers.size&&ignoreClick)draw()
+  return
+ }
  if(!dragging||e.pointerId!==dragging.id)return
  ignoreClick=dragging.moved||e.type==='pointercancel'
  dragging=null
@@ -4093,7 +4235,7 @@ function endDrag(e){
 w.onpointerup=w.onpointercancel=w.onlostpointercapture=endDrag
 w.onpointerleave=()=>{if(aimPoint){aimPoint=null;draw()}}
 w.onclick=e=>{
-if(ignoreClick){ignoreClick=false;return}
+if(ignoreClick||fingers.size)return
 const {x,y}=meadowPoint(e)
 if(aimed>=0){
  startDisaster(aimed,{x,y})
