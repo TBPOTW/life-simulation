@@ -126,8 +126,34 @@ aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
 #highlights details{margin:8px 0}
 #highlights summary{cursor:pointer;font-weight:600;padding:10px;background:#e4eddd;border-radius:8px}
 #yearSummary{margin:10px 0;line-height:1.5}
+
+.preferences{display:flex;gap:6px;align-items:center;margin-left:auto}
+.preferences button{padding:8px 11px;min-height:39px}
+#language{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+#theme{font-size:20px;line-height:1}
+:root[data-theme=dark]{color-scheme:dark;--panel:#182e2b;--edge:#385450;--muted:#bad0c5;--mint:#9fe2bb}
+[data-theme=dark] body{background:#0e1e1d;color:#edf6ee}
+[data-theme=dark] :is(aside,#evolution,#spotlight,#adaptPanel,#details .fold,#fieldGuide,#recap,.reportFoot){background:var(--panel);border-color:var(--edge);color:#edf6ee}
+[data-theme=dark] :is(p,.small,th,#untilReport,#mapViewTools){color:var(--muted)}
+[data-theme=dark] :is(hr,td,th,#highlights li,.examples,details){border-color:var(--edge)}
+[data-theme=dark] :is(summary,#fieldGuide a,#welcome a,#spotlight a,#highlights small){color:var(--mint)!important}
+[data-theme=dark] :is(#welcome,#originControl,#runNumbers div,#highlights h4,#highlights summary,#fieldGuide details[open]>summary){background:#23433b;color:#ceefdb}
+[data-theme=dark] :is(button,#weather,#runBar select){background:#233d38;border-color:#47635c;color:#eef8ef}
+[data-theme=dark] button:hover{background:#34594e;border-color:#8bc9ad}
+[data-theme=dark] :is(button.on,#pause,#review,#continueRun,#timelineControls [aria-pressed=true]){background:#327455;border-color:#61af86;color:white}
+[data-theme=dark] #foxLine.on{background:#994915}
+[data-theme=dark] #hareLine.on{background:#275b86}
+[data-theme=dark] #hazardTools button.on{background:#973e29}
+[data-theme=dark] :is(#aimHelp,#replaceRun,#healthInfo,#family){color:#ffb5ad!important}
+[data-theme=dark] #foxInfo{color:#ffc585!important}
+[data-theme=dark] #event{color:#dbbaff}
+[data-theme=dark] input{accent-color:#8fdeb2}
+[data-theme=dark] #runChart{background:#102421}
+[data-theme=dark] #day{background:#284640!important;color:#e7f4df!important}
+[data-theme=dark] :focus-visible{outline:2px solid #ffda81;outline-offset:2px}
+@media(max-width:720px){header .tools{order:3;flex:1 0 100%}#reset{margin-left:0}#evolution{overflow:auto}}
 </style>
-<main><header><h1 lang="en">Life simulation</h1><div class="tools"><button id="pause">Ⅱ　Пауза</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button><button id="reset" title="Новая карта и новое поколение животных">Новый мир</button><button id="empty" title="Оставить карту и заново заселить её животными">Заселить заново</button></div></header><div id="runBar">
+<main><header><h1 lang="en">Life simulation</h1><div class="tools"><button id="pause">Ⅱ　Пауза</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button><button id="reset" title="Новая карта и новое поколение животных">Новый мир</button><button id="empty" title="Оставить карту и заново заселить её животными">Заселить заново</button></div><div class="preferences"><button id="language" type="button">EN</button><button id="theme" type="button">☾</button></div></header><div id="runBar">
  <button id="review">Статистика</button>
  <label>Показывать статистику <select id="interval" aria-label="Как часто показывать итоги"><option value="20">Каждый год</option><option value="40">Каждые 2 года</option><option value="60">Каждые 3 года</option><option value="0">По запросу</option></select></label>
  <span id="untilReport"></span>
@@ -282,6 +308,877 @@ aside .row{margin:9px 0}aside .row b{font-size:18px}aside hr{margin:14px 0}
 <p>Новый вид может основать семья с помётом третьего поколения или старше. Со второго года проверяются и взрослые пары. При разделении по помёту общий признак нужен хотя бы половине зайчат или одному лисёнку. Меньший порог позволяет разделиться при меньшем отличии.</p>
 <hr><h2>Размножение</h2><p id="pop1"></p><p id="pop2"></p><p id="foxInfo" style="color:#875020"></p><p id="family" style="color:#973e56"></p></details><details class="fold"><summary>Карта и перезапуск</summary><p>«Новый мир» создаёт другую карту. «Заселить заново» сохраняет ландшафт, растения, погоду и сезон. Оба режима начинают новую симуляцию с 24 зайцами и 6 лисами. В грозу и метель сытые животные пережидают непогоду под деревьями. В лесу слабее ветер, на болотах животные замедляются, на песке быстрее теряют воду. Камни непроходимы. Выбери животное или корм и нажми на луг. Кнопка «Ягоды» высаживает до пяти ягод за раз.</p></details></aside></div></main>
 <script>
+const englishText={
+ "Нажми на животное, чтобы следить за ним.": "Click an animal to follow it.",
+ "Следи, как растёт трава и приходят первые животные.": "Watch grass grow and the first animals arrive.",
+ "Выбери животное. Круг показывает дальность поиска еды, линия — направление движения.": "Select an animal. The circle shows its food search range and the line shows its direction of travel.",
+ "Карта, растения, время года и погода сохранятся. Появятся 24 зайца и 6 лис с новыми нейросетями. История наблюдений сбросится.": "Keep the terrain, plants, season and weather. Start with 24 hares and 6 foxes with fresh neural networks. This clears the observation history.",
+ "Лесная поляна": "Forest Meadow",
+ "Ⅱ　Пауза": "Ⅱ　Pause",
+ "Новая карта и новое поколение животных": "New terrain and a new generation of animals",
+ "Новый мир": "New world",
+ "Оставить карту и заново заселить её животными": "Keep the terrain and start a new population",
+ "Заселить заново": "Repopulate",
+ "Статистика": "Statistics",
+ "Показывать статистику": "Show statistics",
+ "Как часто показывать итоги": "Report frequency",
+ "Каждый год": "Every year",
+ "Каждые 2 года": "Every 2 years",
+ "Каждые 3 года": "Every 3 years",
+ "По запросу": "On demand",
+ "Закрыть итоги": "Close report",
+ "Численность по происхождению": "Population by lineage",
+ "Динамика численности двух линий животных": "Population trends for both lineages",
+ "Переломные моменты": "Turning points",
+ "Период событий": "Event history",
+ "За этот год": "This year",
+ "Вся история": "All years",
+ "Рождения, мутации и потери": "Births, mutations and losses",
+ "Продолжить": "Continue",
+ "Вернуться на поляну": "Back to the meadow",
+ "Как устроена поляна": "Field guide",
+ "Примеры без сохранения": "Demos that do not affect your save",
+ "Заселение поляны": "Settling the meadow",
+ "Стихийные бедствия": "Natural disasters",
+ "Зимовка": "Winter survival",
+ "Наследование признаков": "Inherited traits",
+ "Семья лис": "Fox family",
+ "Охота по запаху": "Hunting by scent",
+ "Ночная активность": "Night activity",
+ "Мутации тела": "Body mutations",
+ "Как проследить за решением одного животного?": "How can I follow an animal’s decisions?",
+ "Выбери «Нейросеть» над картой и нажми на зайца или лису. В описании видны номер особи, её текущее действие, цель, запас энергии и выносливость. Нажимай «Шаг +1», чтобы разобрать погоню по тактам.": "Select Neural network above the map, then click a hare or fox. Its panel shows its ID, current action, goal, energy and stamina. Use Step +1 to follow a chase one tick at a time.",
+ "Цель и действие могут различаться. Например, заяц ищет корм, замечает лису и бросается бежать. Цель выбирается с учётом голода, жажды, усталости, доступной еды и опыта. На схеме сети показан выбор манёвра при движении к цели. Препятствия и близкая опасность дополнительно меняют траекторию.": "An animal can change course while pursuing a goal. A hare looking for food might spot a fox and flee. Hunger, thirst, fatigue, available food and experience shape its goal. The network shows how it chooses a move. Obstacles and immediate threats can change its path.",
+ "Как зверь находит воду и запоминает опасные места?": "How do animals find water and remember danger?",
+ "При жажде зверь может вернуться к знакомому берегу. Если водопой ещё неизвестен, он обследует окрестности, пока не обнаружит доступный берег. В памяти помещается до 16 мест. Повторное посещение укрепляет воспоминание. При выборе места важны давность, расстояние и опасность поблизости.": "A thirsty animal may return to a familiar shore. Otherwise it explores until it finds a way to the water. Animals remember up to 16 places. Each visit strengthens a memory. Distance, recent visits and nearby danger all affect the choice.",
+ "Например, после встречи с лисой заяц может выбрать другой подход к воде. Осторожные особи сильнее избегают знакомых опасных участков. При сильной жажде даже рискованный водопой становится привлекательнее.": "After meeting a fox, a hare may approach the pond from another side. Cautious animals avoid known danger more strongly. Extreme thirst can make even a risky spot worth visiting.",
+ "Почему лиса прерывает погоню или меняет маршрут?": "Why does a fox break off a chase or change course?",
+ "Лиса бежит наперерез видимой добыче. Потеряв её из виду, она может проверить последнее знакомое место или пойти по свежему следу. Включи «Показать следы и чувства» и выбери лису, чтобы увидеть, какой след она взяла.": "A fox tries to intercept visible prey. If it loses sight of the target, it can check the last known location or follow a fresh trail. Turn on Show trails and senses and select a fox to see which trail it picked up.",
+ "Быстрый бег истощает выносливость и снижает скорость. Во время отдыха силы восстанавливаются. Взрослые лисы оставляют запаховые метки рядом со своим участком. Осторожная лиса, обнаружив метку другой особи своего пола, может повернуть домой.": "Sprinting drains stamina and slows the fox down. Rest restores stamina. Adult foxes scent-mark their territory. A cautious fox that detects a mark from another fox of the same sex may turn back home.",
+ "Как зайцы прячутся от лис?": "How do hares hide from foxes?",
+ "Спасаясь от погони, заяц может свернуть к ближайшему кусту, если тот находится по пути от хищника. В лесу и у кустов зайца труднее заметить. Если опасность ещё далеко, он может замереть. В карточке появится действие «Затаился в зарослях». Тогда лисе придётся подойти примерно вдвое ближе, чтобы его увидеть.": "A fleeing hare may duck into a bush along its escape route. Forests and bushes make hares harder to spot. If danger is still distant, the hare may freeze. Its panel will say “Hiding in the undergrowth”. A fox then has to get about twice as close to see it.",
+ "Если лиса подходит вплотную, заяц снова бежит. Первые двое суток зайчата менее заметны и экономнее расходуют энергию. Мать может подкармливать их первые 240 шагов, если сама здорова, сыта и находится рядом.": "If the fox gets too close, the hare runs again. For their first two days, young hares are harder to spot and use less energy. A healthy, well-fed mother nearby can feed them for the first 240 ticks.",
+ "Почему зверь меняет рацион и как учатся детёныши?": "How do diets change and how do young animals learn?",
+ "В панели «Адаптация» предпочтение показывает, насколько охотно зверь выбирает знакомый корм. Усвоение влияет на энергию от порции и меняется медленнее. Детёныш начинает с обычного для его вида рациона. При кормлении и наблюдении за едой родителя вблизи он осваивает знакомую семье пищу. В диаграмме «Зелень» учитываются и трава, и зимние побеги.": "In Adaptation, preference shows how readily an animal chooses familiar food. Digestion affects energy gained per serving and changes more slowly. Young animals start with their species’ usual diet. They learn family food habits by being fed or watching a parent eat nearby. Greens include grass and winter shoots.",
+ "После отравления зверь запоминает место и цвет ягод. Сильнее всего он избегает знакомого куста, слабее — похожих ягод вдали. Осторожность постепенно проходит. Повторный опыт укрепляет память, а голод повышает готовность рискнуть.": "After poisoning, an animal remembers the location and berry color. It avoids the familiar bush most strongly and similar berries elsewhere to a lesser extent. Caution fades over time. Repeated encounters reinforce memory and hunger encourages risk-taking.",
+ "Что происходит с добычей и как кормятся лисята?": "What happens to prey and how do fox cubs eat?",
+ "Лиса расходует энергию даже в покое, а во время погони тратит больше сил. Ягоды утоляют жажду, но дают лисе примерно вдвое меньше энергии, чем зайцу. Точная прибавка зависит от усвоения пищи.": "Foxes use energy even at rest and spend more during a chase. Berries quench thirst but give foxes about half the energy hares receive. Digestion determines the exact gain.",
+ "Лиса может подкрасться из укрытия, пока добыча спокойна. Если расстояние долго не сокращается или сил на рывок мало, она прекращает попытку и некоторое время пропускает эту цель.": "A fox can stalk unsuspecting prey from cover. If it fails to close the gap or lacks energy to sprint, it gives up and ignores that target for a while.",
+ "Коричнево-красный кусочек на карте — остатки добычи. Запас зависит от размера жертвы. Лиса может вернуться к остаткам, пока их не съел другой зверь. Мясо постепенно теряет питательность, риск отравления растёт. Зимой оно хранится дольше.": "A reddish-brown scrap marks a carcass. The amount of meat depends on prey size. A fox can return before another animal eats it. As meat spoils, it loses nutrients and becomes more likely to cause poisoning. It keeps longer in winter.",
+ "У лисы с выводком над спиной видна порция мяса, когда она несёт её к норе. Родитель может покормить встреченного голодного лисёнка или оставить корм у норы. Первое время лисята держатся у выводка, затем выходят за родителями. С возрастом вылазки становятся самостоятельнее. Взрослые лисы помнят партнёра и при новой встрече отдают ему предпочтение в брачный сезон.": "A fox carrying meat to its den has a small portion visible above its back. It can feed a hungry cub along the way or leave the food at the den. Cubs initially stay with the litter and later follow their parents. As they grow, they explore on their own. Adult foxes remember past mates and favor them during mating season.",
+ "Сколько длится год и когда появляются детёныши?": "How long is a year and when are young born?",
+ "В сутках 200 шагов, в сезоне 5 суток, в году 20 суток. Скорость 5× ускоряет ход игрового времени. Зайцы ищут пару весной и летом, лисы зимой. Для встречи нужны взрослые животные с достаточным запасом воды и энергии. Испуг, болезнь и отравление мешают размножению.": "A day lasts 200 ticks, a season lasts 5 days and a year lasts 20 days. Select 5× to speed up time. Hares seek mates in spring and summer, foxes in winter. Both adults need enough water and energy. Fear, illness and poisoning hinder mating.",
+ "Чтобы лисы образовали пару, хотя бы одна из них должна поймать добычу за последние 16 игровых суток. Найденные остатки и ягоды помогают выжить, но за успешную охоту засчитывается только собственная поимка. Если охотились успешно оба родителя и у самки достаточно воды и энергии, в помёте может быть от двух до пяти лисят. В остальных подходящих парах рождается два или три лисёнка.": "At least one fox in a pair must have caught prey within the last 16 days. Berries and scavenging help survival, but only a fox’s own catch counts as a successful hunt. If both parents have hunted successfully and the mother has enough water and energy, a litter can have two to five cubs. Other eligible pairs have two or three.",
+ "У зайчихи беременность длится 420 шагов, у лисицы 545. В описании беременной самки виден остаток срока. После рождения мать может вернуться к голодному детёнышу и покормить его поблизости. У лисят в кормлении может участвовать и отец. Заяц взрослеет через 600 шагов после рождения, лиса через 1600.": "Pregnancy lasts 420 ticks in hares and 545 in foxes. The mother’s panel shows the time left. Mothers may return to feed hungry young nearby. Fox fathers can help feed cubs. Hares mature after 600 ticks and foxes after 1,600.",
+ "Почему есть мутации, а нового вида всё ещё нет?": "Why do I see mutations but no new species?",
+ "Мутация появляется у отдельного детёныша. Для нового вида нужно, чтобы общее наследуемое отличие закрепилось у нескольких животных. Например, при стандартном пороге 4 подходит заяц со скоростью 110% от исходной, если двое из трёх его зайчат тоже достигают этой скорости.": "A mutation can occur in a single offspring. A new species needs a shared inherited difference across several animals. At the default threshold of 4, a hare with 110% of the original speed qualifies if two of its three young also reach that speed.",
+ "Проверка проходит при рождении помёта начиная с третьего поколения. Оба родителя должны быть живы и принадлежать к одному виду. У зайцев отличие одного из родителей должно проявиться хотя бы у половины помёта. Если зайчонок один, он должен унаследовать этот признак. У лис достаточно одного лисёнка с тем же отличием. Для них порог 4 соответствует изменению скорости на 7,2 процентного пункта, у зайцев — на 10. Родители с общим родителем и пары «родитель и детёныш» исключаются. К семье могут присоединиться живущие рядом взрослые носители того же отличия из других семей. Обе ветви смогут разделиться снова через один игровой год.": "Litters are checked from the third generation onward. Both parents must be alive and belong to the same species. At least half of a hare litter must show a parent’s distinctive trait, including a lone offspring. For foxes, one cub is enough. A threshold of 4 means a speed difference of 7.2 percentage points in foxes and 10 in hares. Siblings, half-siblings and parent–offspring pairs are excluded. Nearby adults from other families with the same trait can join. Both branches can split again after one year.",
+ "Со второго года у исходных зайцев и лис есть ещё один путь. Когда с последнего разделения исходного вида прошёл год, каждые шесть игровых часов проверяются взрослые потомки. Уже существующие ветви могут жить рядом с новыми. Неродственные самец и самка из второго поколения или старше могут основать вид рядом друг с другом, если у обоих есть общее отличие в одну сторону выше порога или на его уровне. Беременные самки в этой проверке не участвуют.": "From year two, the original hares and foxes have another route. Once a year has passed since the last split of the original species, adult descendants are checked every six game hours. An unrelated male and female from generation two or later can start a species together if nearby and both differ in the same direction by at least the threshold. Pregnant females are excluded. Existing branches can coexist with new ones.",
+ "В разделе «Виды и размножение» уменьши «Порог разделения», если хочешь чаще видеть новые виды. Ползунок «Мутация признака» меняет частоту появления отличий у детёнышей. Чтобы заметить первое разделение, включи «Пауза при появлении первого вида в каждой линии».": "Lower the split threshold under Species and breeding to see new species more often. Trait mutation controls how often offspring differ. Enable the option to pause at the first new species in each lineage to catch the first split.",
+ "Как находят пару редкие виды?": "How do rare species find mates?",
+ "Если в новом виде осталось восемь особей или меньше, в брачный сезон они ищут партнёра дальше обычного. Насколько далеко — зависит от обоняния и погоды. Встретив подходящего партнёра, сытое животное отдаёт встрече приоритет. Для малых популяций сезон спаривания немного дольше. Близкие родственники исключаются.": "When a new species has eight or fewer members, they search farther during mating season. Range depends on smell and weather. Well-fed animals prioritize meeting a suitable mate. Small populations have a slightly longer season. Close relatives are excluded.",
+ "Если осталось не более пяти особей и нет неродственного взрослого партнёра своего вида, возможна пара с похожим животным из непосредственного предкового вида. Детёныши такой пары продолжают малую ветвь. При нехватке корма или воды у самки помёт обычно меньше. Новая ветвь может разделиться снова, когда в ней будет хотя бы десять особей.": "With five or fewer members and no unrelated adult mate of the same species, an animal can pair with a similar member of its immediate ancestral species. Their offspring continue the smaller branch. A female short on food or water usually has a smaller litter. The branch can split again once it has at least ten members.",
+ "В разделе «Новые виды» верхнее число показывает, сколько новых видов живёт на карте сейчас. Строка «Всего новых видов» учитывает и вымершие виды. В карточке «Родилось» показывает число детёнышей после отделения вида. Для старых сохранений подсчёт начинается с обновления. Выбери линию зайцев или лис, чтобы узнать частоту разделений у её потомков.": "The top number in New species counts living new species. Total new species includes extinct ones. Births on each card counts offspring born since the split. For older saves, counting starts at the update. Select the hare or fox lineage to see how often its descendants split.",
+ "Как читать ежегодный отчёт?": "How do I read the annual report?",
+ "В «Статистике» выбери «Год», чтобы увидеть события за отчётный год. «Вся история» открывает список по годам с начала наблюдения. Каждый год занимает 20 игровых суток. Скорость 5× ускоряет ход времени, а правила рождения и разделения видов действуют на каждом шаге.": "In Statistics, select This year to see the reporting year. All years groups the entire history by year. Each year lasts 20 days. At 5× speed, births and species splits still follow the same rules every tick.",
+ "Хроника отмечает каждое появление и вымирание вида, его первое потомство, рекорды, бедствия и резкие изменения численности. Из повторяющихся событий, таких как миграция и рост нейросети, записывается первый случай за год.": "The timeline records every new species, extinction, first offspring, record, disaster and sharp population change. For recurring events like migration or network growth, it records the first occurrence each year.",
+ "Откуда приходят новые животные и где хранится мой мир?": "Where do new animals come from and where is my world saved?",
+ "При включённой миграции зайцы приходят с края карты рядом с травой, а лисы — там, где поблизости есть зайцы. Если зайцев мало или на каждую лису приходится меньше трёх зайцев, вероятность прихода новых лис снижается. Осенью вероятность выше. Отключи «Миграцию», чтобы наблюдать, как меняется численность за счёт рождений и потерь внутри поляны.": "With migration enabled, hares enter near grass at the map edge and foxes near hares. Foxes are less likely to arrive if hares are scarce or there are fewer than three per fox. Migration increases in autumn. Turn off Migration to observe births and losses within the meadow alone.",
+ "Обычная поляна сохраняется в этом браузере каждые игровые сутки. При следующем открытии той же страницы восстанавливаются животные, их опыт и история мира. Строка состояния сообщает, удалось ли сохранение. Ссылки на примеры открывают демонстрации без записи в основной мир.": "Your meadow is saved in this browser every game day. Reopening the same page restores the animals, their learning and the world’s history. The status line shows whether saving worked. Demos run separately from your saved world.",
+ "Управление погодой": "Weather controls",
+ "Погода автоматически": "Automatic weather",
+ "Ясно": "Clear",
+ "Дождь": "Rain",
+ "Гроза": "Thunderstorm",
+ "Туман": "Fog",
+ "Засуха": "Drought",
+ "Снег": "Snow",
+ "Метель": "Blizzard",
+ "Наблюдать": "Observe",
+ "Нейросеть": "Neural network",
+ "Животные, растения и стихии": "Animals, plants and disasters",
+ "Добавить на поляну": "Add to meadow",
+ "Вызвать катастрофу": "Trigger a disaster",
+ "Вызвать": "Trigger",
+ "☄️ Метеорит": "☄️ Meteorite",
+ "🌊 Смерч": "🌊 Waterspout",
+ "🌪️ Торнадо": "🌪️ Tornado",
+ "⚡ Молнию": "⚡ Lightning",
+ "Отмена": "Cancel",
+ "Колесо — масштаб · Зажми левую кнопку и перетащи карту": "Scroll to zoom · Drag with the left mouse button to pan",
+ "Отдалить": "Zoom out",
+ "Приблизить": "Zoom in",
+ "Вся поляна": "Full meadow",
+ "Поляна с зайцами и лисами": "Meadow with hares and foxes",
+ "Камера наблюдения": "Wildlife camera",
+ "Скрыть": "Hide",
+ "Животное крупным планом": "Animal close-up",
+ "Строение тела крупным планом": "Body close-up",
+ "Закрепить": "Pin",
+ "Другое животное": "Another animal",
+ "Новые виды": "New species",
+ "Пауза при появлении первого вида в каждой линии": "Pause at the first new species in each lineage",
+ "Все виды": "All species",
+ "Адаптация": "Adaptation",
+ "Зимняя шерсть": "Winter coat",
+ "Выбор животного": "Select an animal",
+ "Шаг +1": "Step +1",
+ "Нейроны": "Neurons",
+ "Сигналы 13 входов, активность скрытого слоя и оценки 5 манёвров": "13 input signals, hidden layer activity and scores for 5 moves",
+ "● Плюс": "● Positive",
+ "● Минус": "● Negative",
+ "● Выбор": "● Choice",
+ "Фиолетовый контур отмечает выросшие нейроны, дуги — связи между ними. Нажми на нейрон в центре, чтобы увидеть его сигнал и вклад в оценку выбранного манёвра. Размер точки показывает силу сигнала. Толщина линии показывает вклад в следующий слой — сигнал × вес. Справа оценки действий, а не вероятности. «Шаг +1» ставит мир на паузу и продвигает его на один такт.": "Purple outlines mark new neurons. Arcs show connections. Click a central neuron to see its signal and contribution to the chosen move. Dot size shows signal strength. Line thickness shows the contribution to the next layer (signal × weight). The right side shows action scores, not probabilities. Step +1 pauses the world and advances one tick.",
+ "Обучение и настройки мутаций": "Learning and mutation settings",
+ "Обучение нейросетей": "Neural network training",
+ "Учиться": "Learn",
+ "Вид": "Species",
+ "Решения": "Decisions",
+ "Обновления": "Updates",
+ "Награда": "Reward",
+ "Линия зайцев": "Hare lineage",
+ "Линия лис": "Fox lineage",
+ "Шанс мутации сети": "Network mutation chance",
+ "Мутация может добавить или удалить скрытый нейрон, создать или разорвать внутреннюю связь и изменить до 14 весов. При удалении нейрона исчезают и все его связи. Верхнего предела роста нет. После решения сеть учится на результате и повторяет до четырёх прошлых примеров. Нажми «Нейросеть» и выбери животное, чтобы увидеть его родителей и число обновлений сети.": "A mutation can add or remove a hidden neuron, make or break an internal connection and change up to 14 weights. Removing a neuron removes all its connections. Growth has no fixed limit. After each decision the network learns from the result and replays up to four past examples. Select Neural network and an animal to see its parents and update count.",
+ "У каждого животного своя сеть. Детёныш получает структуру сети одного из родителей и сочетание обученных весов обоих. Затем он учится самостоятельно. Таблицы и график объединяют виды по происхождению. Список видов показывает каждую популяцию отдельно. Еда, удачный побег и потомство дают награду. Гибель и расход энергии снижают её. Показано среднее за последние 200 завершённых решений.": "Each animal has its own network. Offspring inherit a mix of both parents’ weights and then learn independently. Tables and charts group species by lineage. The species list shows each population separately. Eating, escaping and reproducing earn rewards. Death and energy use reduce them. The average covers the last 200 completed decisions.",
+ "Индивидуальные сети": "Individual networks",
+ "Сбросить опыт": "Reset learning",
+ "Эволюция": "Evolution",
+ "Мутация признака": "Trait mutation",
+ "Поколение": "Generation",
+ "макс.": "max.",
+ "Скорость": "Speed",
+ "Обзор": "Vision",
+ "Расход": "Energy",
+ "энергии": "use",
+ "В таблице показаны средние значения среди живых животных. У основателей и добавленных вручную животных все показатели равны 100%. Быстрые и зоркие животные тратят больше энергии.": "Averages cover living animals. Founders and manually added animals start at 100% for each trait. Faster animals and those with better vision use more energy.",
+ "Детёныш наследует скорость от одного родителя и обзор от другого. При мутации один признак меняется на 5–15 процентных пунктов. Фиолетовый ромб на несколько секунд отмечает новорождённого с мутацией.": "Offspring inherit speed from one parent and vision from the other. A mutation changes one trait by 5–15 percentage points. A purple diamond briefly marks a newborn with a mutation.",
+ "Жизнь на поляне": "Meadow life",
+ "Миграция": "Migration",
+ "Обитатели": "Residents",
+ "Ягоды": "Berries",
+ "Взрослые деревья": "Mature trees",
+ "Показать следы и чувства": "Show trails and senses",
+ "Слух и запахи": "Hearing and smell",
+ "Выбери животное на карте. Голубой круг показывает базовую дальность слуха, оранжевый — обоняния. Точки отмечают запахи травоядных, ярко-оранжевые — след выбранной добычи.": "Select an animal. The blue circle shows its base hearing range and the orange circle its sense of smell. Dots mark herbivore scents. Bright orange highlights the chosen prey’s trail.",
+ "Приближающиеся быстрые шаги слышны дальше, даже ночью. Дождь и буря мешают слуху и обонянию. Оба чувства наследуются отдельно и могут меняться от 0 до 4.": "Fast approaching footsteps carry farther, even at night. Rain and storms weaken hearing and smell. Each sense is inherited separately and ranges from 0 to 4.",
+ "Сон, зрение и страх": "Sleep, vision and fear",
+ "Нажми «Ночные» или «Испуганы», чтобы следить за животным. Днём активнее дневные животные, ночью — ночные. Сытые животные могут дремать в часы спада активности.": "Click Nocturnal or Scared to follow an animal. Day-active animals are more active by day and nocturnal animals by night. Well-fed animals may nap during quiet hours.",
+ "Ритм активности и ночное зрение наследуются отдельно. Мутации могут усилить или ослабить оба признака. На третьем уровне ночью видно так же далеко, как днём без мутаций, но яркий свет немного мешает. Светящиеся глаза показывают развитое ночное зрение.": "Activity rhythm and night vision are inherited independently. Mutations can strengthen or weaken both. At level three, night vision matches normal daytime sight, though bright light gets in the way. Glowing eyes indicate advanced night vision.",
+ "Хищники, гром, стихийные бедствия и отпор добычи вызывают страх. Испуганные животные убегают и откладывают спаривание. В лесу страх проходит быстрее. Знак «!» отмечает сильный испуг.": "Predators, thunder, disasters and fighting prey trigger fear. Scared animals flee and postpone mating. Fear fades faster in forests. An exclamation mark indicates intense fear.",
+ "Как растёт лес": "How the forest grows",
+ "Ростки травы созревают, дают семена и желтеют перед увяданием. Белые цветки на кустах сменяются ягодами. Спелые ягоды красные, ядовитые — фиолетовые. После сбора куст снова цветёт. Семена разносит ветер.": "Grass sprouts mature, seed and turn yellow before withering. White flowers become berries. Ripe berries are red and poisonous ones purple. Bushes flower again after harvesting. Wind spreads seeds.",
+ "Подросшие деревья расширяют лес. Старые деревья отмирают, оставляя просветы. Дождь ускоряет рост, засуха и зима его замедляют.": "Growing trees expand the forest. Old trees die and leave clearings. Rain speeds growth, while drought and winter slow it down.",
+ "Животные приходят с края карты, если поблизости есть корм. Осенью переселение учащается.": "Animals arrive from the map edge when food is nearby. Migration increases in autumn.",
+ "Численность": "Population",
+ "Последние 30 дней": "Last 30 days",
+ "Тело и маскировка": "Body and camouflage",
+ "Эволюция тела": "Body evolution",
+ "Числа показывают, сколько животных отличаются от основателей. Нажми на признак, чтобы рассмотреть его в камере.": "Counts show how many animals differ from the founders. Select a trait to see it in the camera.",
+ "Как устроен естественный отбор": "How natural selection works",
+ "Размер и длина лап меняются от 60 до 160%. Крупные животные сильнее в схватке, но медленнее и прожорливее. Длинные лапы ускоряют бег и повышают расход энергии.": "Size and leg length range from 60% to 160%. Larger animals are stronger in fights but slower and hungrier. Longer legs boost speed and energy use.",
+ "Рога помогают отбиться и оглушают нападающего. Клыки помогают преодолеть защиту добычи. Когти помогают схватить добычу, защищаться и рыть норы.": "Horns repel and stun attackers. Fangs pierce prey defenses. Claws help animals catch prey, defend themselves and dig dens.",
+ "Панцирь защищает от нападений и стихийных бедствий, но замедляет бег. Большие уши позволяют раньше заметить опасность и найти пищу. Каждая особенность имеет три уровня и требует энергии.": "Armor protects against attacks and disasters but slows movement. Large ears help animals detect danger and food sooner. Each feature has three levels and costs energy.",
+ "Детёныш наследует каждый признак от одного из родителей. Ползунок «Мутация признака» отдельно задаёт шанс изменения тела и шанс изменения окраса, скорости или обзора. Мутация может ослабить признак или убрать его.": "Offspring inherit each trait from one parent. Trait mutation sets separate chances for a body change and a change in coat, speed or vision. A mutation may weaken or remove a trait.",
+ "Наследование окраса": "Coat inheritance",
+ "Выбери окрас, чтобы найти его носителя в камере. Цвет пятен передаётся от одного из родителей и может измениться при мутации. На подходящей местности дальность обнаружения снижается на 35%. Зимой из всех окрасов маскирует только снежный. В лесу и возле кустов зайцам дополнительно помогают укрытия.": "Select a coat to find an animal in the camera. Spot color comes from one parent and can mutate. Matching terrain reduces detection range by 35%. In winter only a snow coat provides camouflage. Forests and bushes also give hares cover.",
+ "Стихии, зимовка и здоровье": "Weather, winter and health",
+ "На обычной поляне шанс бедствия в начале каждого нового дня — 5%. Метеорит выжигает луг. Случайный водяной смерч возникает у пруда, а торнадо проходит через сушу. Сильная молния бьёт в одну точку. Кольцо предупреждает об опасности.": "Each day on a normal meadow has a 5% chance of disaster. A meteorite scorches grassland. Random waterspouts form near ponds and tornadoes cross land. Lightning strikes a single spot. A ring warns of danger.",
+ "Зимой густеет шерсть. Зайцы объедают побеги, лисы продолжают охотиться. Беременная лисица может вырыть выводковую нору.": "Fur thickens in winter. Hares nibble shoots and foxes keep hunting. A pregnant fox may dig a nursery den.",
+ "Здоровье": "Health",
+ "Красный крест — болезнь, фиолетовый — отравление. Болезни передаются при близком контакте. После выздоровления появляется временный иммунитет.": "A red cross means illness and a purple one means poisoning. Close contact spreads disease. Recovery grants temporary immunity.",
+ "Фиолетовые ягоды ядовиты. Для свежего мяса риск отравления — 5%, для мяса больной добычи — 35%. По мере порчи риск растёт.": "Purple berries are poisonous. Fresh meat has a 5% poisoning risk and meat from sick prey has a 35% risk. Spoilage increases the risk.",
+ "Водопой": "Water",
+ "При запасе воды 40–50% животное идёт к пруду. Ягоды тоже утоляют жажду. При 15% голубая капля становится красной. Без воды животное погибает. В режиме наблюдения виден запас воды.": "At 40–50% water, animals head to the pond. Berries also quench thirst. At 15% the blue drop turns red. Dehydration can kill. Observe mode shows water reserves.",
+ "Виды и размножение": "Species and breeding",
+ "Виды на поляне": "Meadow species",
+ "Порог разделения": "Split threshold",
+ "Новый вид может основать семья с помётом третьего поколения или старше. Со второго года проверяются и взрослые пары. При разделении по помёту общий признак нужен хотя бы половине зайчат или одному лисёнку. Меньший порог позволяет разделиться при меньшем отличии.": "A family can start a new species with a third-generation litter or later. Adult pairs are also checked from year two. A litter split requires a shared trait in at least half the young hares or one fox cub. A lower threshold allows smaller differences.",
+ "Размножение": "Breeding",
+ "Карта и перезапуск": "Map and restart",
+ "«Новый мир» создаёт другую карту. «Заселить заново» сохраняет ландшафт, растения, погоду и сезон. Оба режима начинают новую симуляцию с 24 зайцами и 6 лисами. В грозу и метель сытые животные пережидают непогоду под деревьями. В лесу слабее ветер, на болотах животные замедляются, на песке быстрее теряют воду. Камни непроходимы. Выбери животное или корм и нажми на луг. Кнопка «Ягоды» высаживает до пяти ягод за раз.": "New world generates a different map. Repopulate keeps the terrain, plants, weather and season. Both start a new simulation with 24 hares and 6 foxes. Well-fed animals shelter under trees during thunderstorms and blizzards. Forests reduce wind, marshes slow movement and sand increases water loss. Rocks block movement. Select an animal or food and click the meadow. Berries plants up to five berries per click.",
+ "Трава": "Grass",
+ "траву": "grass",
+ "зайца": "a hare",
+ "лису": "a fox",
+ "ягоды": "berries",
+ "ядовитые ягоды": "poisonous berries",
+ "Нажми в любом месте поляны": "Click anywhere on the meadow",
+ "Каждый щелчок вызывает катастрофу": "Each click triggers a disaster",
+ "отмена": "cancel",
+ "Закрыть сеть": "Close network",
+ "Выбери животное": "Select an animal",
+ "Круг показывает дальность поиска еды": "The circle shows food search range",
+ "линия": "line",
+ "направление движения": "direction of travel",
+ "Нажми на животное": "Click an animal",
+ "чтобы следить за ним": "to follow it",
+ "Нажми на поляну": "Click the meadow",
+ "чтобы добавить": "to add",
+ "Заяц": "Hare",
+ "Лиса": "Fox",
+ "Ядовитые ягоды": "Poisonous berries",
+ "Весна": "Spring",
+ "Лето": "Summer",
+ "Осень": "Autumn",
+ "Зима": "Winter",
+ "Луг": "Meadow",
+ "Лес": "Forest",
+ "Болото": "Marsh",
+ "Пески": "Sand",
+ "Каменистая местность": "Rocky ground",
+ "Хищник": "Predator",
+ "Травоядное": "Herbivore",
+ "От лис": "Fox ancestry",
+ "От зайцев": "Hare ancestry",
+ "Мохо": "Moss",
+ "Луно": "Moon",
+ "Злато": "Gold",
+ "Росо": "Dew",
+ "Ине": "Frost",
+ "Медо": "Honey",
+ "Сине": "Blue",
+ "Дымо": "Smoke",
+ "Бело": "Snow",
+ "Янтаре": "Amber",
+ "Сумрако": "Dusk",
+ "Листо": "Leaf",
+ "хвост": "tail",
+ "глаз": "eye",
+ "скок": "hop",
+ "зуб": "fang",
+ "лап": "paw",
+ "ух": "ear",
+ "нос": "nose",
+ "грив": "mane",
+ "Новый вид": "New species",
+ "Основатели": "Founders",
+ "и": "and",
+ "День": "Day",
+ "Рекорд численности нового вида": "New species population record",
+ "особей": "individuals",
+ "Вымирание вида": "Species extinction",
+ "Пик": "Peak",
+ "Вид появился на": "Species emerged on day",
+ "й день": "",
+ "Последний представитель погиб на": "Last survivor died on day",
+ "й": "",
+ "Обе линии": "Both lineages",
+ "Пример": "Demo",
+ "Новые виды на карте": "New species on the map",
+ "В среднем за игровой год": "Average per year",
+ "Всего новых видов": "Total new species",
+ "Последнее разделение на": "Last split on day",
+ "Помёт на": "Litter on day",
+ "Оранжевые ромбы": "Orange diamonds",
+ "Голубые кольца": "Blue rings",
+ "на карте": "on the map",
+ "Особей": "Individuals",
+ "Родилось": "Births",
+ "Лисы": "Foxes",
+ "Зайцы": "Hares",
+ "Исходные виды": "Original species",
+ "заяц и лиса": "hare and fox",
+ "ещё не ели": "no meals yet",
+ "мутации": "mutations",
+ "один пол": "single sex",
+ "Вымер": "Extinct",
+ "день": "day",
+ "Ещё не появился": "Not yet present",
+ "Появление": "Arrival",
+ "Луговой": "Meadow",
+ "Лесной": "Forest",
+ "Болотный": "Marsh",
+ "Песочный": "Sand",
+ "Скальный": "Rock",
+ "Снежный": "Snow",
+ "окрас": "coat",
+ "маскировка": "camouflaged",
+ "без маскировки": "no camouflage",
+ "Маскировка действует у": "Camouflage active for",
+ "из": "of",
+ "Размер": "Size",
+ "Длина лап": "Leg length",
+ "Рога": "Horns",
+ "Клыки": "Fangs",
+ "Когти": "Claws",
+ "Панцирь": "Armor",
+ "Большие уши": "Large ears",
+ "Атака отбита": "Attack repelled",
+ "нападение": "attack",
+ "отпор добычи": "prey fought back",
+ "Отбил атаку": "Repelled an attack",
+ "Добыча": "Prey",
+ "отбилась": "fought back",
+ "Тело": "Body",
+ "лапы": "legs",
+ "Шаг": "Step",
+ "Расход от телосложения": "Energy cost of build",
+ "Мутация при рождении": "Mutation at birth",
+ "окрас изменился с": "coat changed from",
+ "на": "to",
+ "поколение": "generation",
+ "скорость": "speed",
+ "обзор": "vision",
+ "мутация сети": "network mutation",
+ "новый нейрон": "new neuron",
+ "удалён нейрон": "neuron removed",
+ "связи": "connections",
+ "и признака": "and trait",
+ "Родилось с начала игры": "Births since start",
+ "Мутаций признаков": "Trait mutations",
+ "зелень": "greens",
+ "добыча": "prey",
+ "Корм": "Food",
+ "Вода": "Water",
+ "Отдых": "Rest",
+ "Участок": "Territory",
+ "Разведка": "Explore",
+ "Пара": "Mate",
+ "Объедает зимние побеги": "Nibbling winter shoots",
+ "Выводковых нор": "Nursery dens",
+ "Беременных": "Pregnant",
+ "Детёнышей": "Young",
+ "Выводковая нора": "Nursery den",
+ "Копает нору": "Digging a den",
+ "Активен круглый год": "Active year-round",
+ "Рацион": "Diet",
+ "Пока не ел": "No meals yet",
+ "последние": "last",
+ "порций": "servings",
+ "съедено порций": "servings eaten",
+ "Зелень": "Greens",
+ "Мясо": "Meat",
+ "Осматривается": "Looking around",
+ "пришёл с края поляны": "arrived from the meadow edge",
+ "Первая миграция за год": "First migration of the year",
+ "на краю поляны": "at the meadow edge",
+ "Ростки": "Sprouts",
+ "Кусты": "Bushes",
+ "Саженцы": "Saplings",
+ "Пришло животных": "Arrivals",
+ "Границы открыты": "Borders open",
+ "Миграция отключена": "Migration off",
+ "Пока мутаций нет": "No mutations yet",
+ "Прямой ход": "Straight ahead",
+ "Рывок": "Sprint",
+ "Экономный шаг": "Easy pace",
+ "Обход слева": "Detour left",
+ "Обход справа": "Detour right",
+ "Пример без сохранения": "Unsaved demo",
+ "Поляна и сети сохранены в браузере": "Meadow and networks saved in this browser",
+ "Сохранение недоступно": "Saving unavailable",
+ "Опыт остаётся во вкладке": "Learning stays in this tab",
+ "Поляна обновлена": "Meadow updated",
+ "Поляна и сети восстановлены": "Meadow and networks restored",
+ "Сбросить обученные веса и статистику обоих видов": "Reset learned weights and statistics for both species",
+ "Животные останутся на поляне": "Animals will stay on the meadow",
+ "Мутаций сети": "Network mutations",
+ "Слух": "Hearing",
+ "Обоняние": "Smell",
+ "Слышит шаги": "Hears footsteps",
+ "Чует след": "Senses a trail",
+ "Ночное зрение": "Night vision",
+ "Дневной": "Diurnal",
+ "Сумеречный": "Crepuscular",
+ "Ночной": "Nocturnal",
+ "Строго ночной": "Strictly nocturnal",
+ "Страх": "Fear",
+ "Рассвет": "Dawn",
+ "Закат": "Dusk",
+ "Ночь": "Night",
+ "Сутки": "Day",
+ "Ночные": "Nocturnal",
+ "Испуганы": "Scared",
+ "Дальность зрения": "Vision range",
+ "пикс": "px",
+ "При рождении": "At birth",
+ "мясо": "meat",
+ "Берёт мясо для лисят": "Picking up meat for cubs",
+ "Ест у остатков добычи": "Eating from a carcass",
+ "Кормит лисёнка принесённым мясом": "Feeding a cub with carried meat",
+ "Получает мясо от": "Receiving meat from",
+ "Оставляет мясо у норы": "Leaving meat at the den",
+ "Восстанавливается после отпора": "Recovering after a fight",
+ "Подкрадывается из укрытия": "Stalking from cover",
+ "шаги хищника": "predator footsteps",
+ "хищник": "predator",
+ "гром": "thunder",
+ "Пережидает бурю в лесу": "Sheltering from the storm in the forest",
+ "Восстанавливает силы": "Regaining strength",
+ "Отдыхает": "Resting",
+ "Пьёт у пруда": "Drinking at the pond",
+ "Затаился в зарослях": "Hiding in the undergrowth",
+ "Убегает от хищника": "Fleeing a predator",
+ "Убегает от опасности": "Fleeing danger",
+ "Прячется в кустах": "Hiding in bushes",
+ "Идёт к водопою": "Heading to water",
+ "Ищет воду": "Looking for water",
+ "Несёт мясо к норе": "Carrying meat to the den",
+ "Идёт к остаткам добычи": "Approaching a carcass",
+ "Возвращается к месту охоты": "Returning to the hunting site",
+ "Возвращается в нору": "Returning to the den",
+ "Возвращается к детёнышам": "Returning to the young",
+ "Затаился в траве": "Hiding in grass",
+ "Ждёт кормления в норе": "Waiting for food in the den",
+ "Следует за матерью": "Following mother",
+ "Возвращается к знакомому партнёру": "Returning to a familiar mate",
+ "Уходит от чужих меток": "Avoiding unfamiliar scent marks",
+ "Ищет укрытие в лесу": "Seeking forest shelter",
+ "Роет нору": "Digging a den",
+ "Ищет встречи с": "Seeking a meeting with",
+ "Обходит свой участок": "Patrolling territory",
+ "Охота": "Hunting",
+ "Поймал добычу": "Caught prey",
+ "Съел ядовитые ягоды": "Ate poisonous berries",
+ "Ест траву": "Eating grass",
+ "Ест ягоды": "Eating berries",
+ "Идёт к ягодам": "Heading to berries",
+ "Идёт к траве": "Heading to grass",
+ "Прекращает погоню": "Giving up the chase",
+ "Перехватывает добычу": "Intercepting prey",
+ "Возвращается к еде": "Returning to food",
+ "Проверяет последнее место встречи": "Checking last encounter site",
+ "Идёт по запаху добычи": "Following prey scent",
+ "Проверяет знакомое место": "Checking a familiar spot",
+ "Ищет побеги": "Looking for shoots",
+ "Исследует поляну": "Exploring the meadow",
+ "Смещение": "Bias",
+ "Энергия": "Energy",
+ "Видит еду": "Food in sight",
+ "Угроза": "Threat",
+ "Тревога": "Alarm",
+ "До цели": "Distance",
+ "Впереди": "Ahead",
+ "Слева": "Left",
+ "Справа": "Right",
+ "Помнит еду": "Recalls food",
+ "Жажда": "Thirst",
+ "Спячка": "Hibernation",
+ "сеть отдыхает": "network resting",
+ "Ждём следующего решения": "Waiting for the next decision",
+ "Выбери животное на карте или в списке": "Select an animal on the map or in the list",
+ "Решение": "Decision",
+ "эксперимент": "exploration",
+ "лучшая оценка": "best score",
+ "Скрытых нейронов нет": "No hidden neurons",
+ "На выбор влияют только смещения выходов": "Only output biases affect the choice",
+ "Нейрон": "Neuron",
+ "Сигнал": "Signal",
+ "Вклад в выбор": "Contribution to choice",
+ "Награда за прошлый ход": "Previous reward",
+ "Изменено весов": "Weights changed",
+ "Внутренних связей": "Internal links",
+ "Входы": "Inputs",
+ "Скрытый слой": "Hidden layer",
+ "Оценки": "Scores",
+ "Связи": "Connections",
+ "Животное погибло": "Animal died",
+ "от обезвоживания": "of dehydration",
+ "Выбери другое на карте": "Select another on the map",
+ "место угрозы": "danger location",
+ "место еды": "food location",
+ "след добычи": "prey trail",
+ "Мутации вида": "Species mutations",
+ "Родители": "Parents",
+ "Родитель": "Parent",
+ "Основатель": "Founder",
+ "Скрытых нейронов": "Hidden neurons",
+ "Изменено весов при рождении": "Weights changed at birth",
+ "Обновлений сети": "Network updates",
+ "Знакомый партнёр": "Familiar mate",
+ "Несёт мясо": "Carrying meat",
+ "Выносливость": "Stamina",
+ "Смелость": "Boldness",
+ "Любопытство": "Curiosity",
+ "Цель": "Goal",
+ "Мест в памяти": "Locations remembered",
+ "Память": "Memory",
+ "пока пусто": "empty",
+ "Беременность": "Pregnancy",
+ "ещё": "remaining",
+ "шагов": "ticks",
+ "Встреча с": "Meeting with",
+ "Детёныш": "Juvenile",
+ "После спаривания": "After mating",
+ "Для пары нужен партнёр с удачной охотой": "One partner needs a successful hunt",
+ "Готовность к спариванию": "Mating readiness",
+ "Взрослая особь": "Adult",
+ "Первое потомство нового вида": "First offspring of a new species",
+ "Детёнышей в помёте": "Litter size",
+ "Рождение": "Birth",
+ "родители": "parents",
+ "родила детёныша": "gave birth",
+ "До проверки взрослых пар": "Next adult pair check in",
+ "сут": "days",
+ "Ждём взрослых потомков вне беременности": "Waiting for non-pregnant adult descendants",
+ "Есть подходящая пара поблизости": "Compatible pair nearby",
+ "Подходящие особи далеко друг от друга": "Compatible animals are too far apart",
+ "У взрослых потомков отличия ниже порога": "Adult descendants are below the threshold",
+ "Носителей признаков": "Trait carriers",
+ "Ждём неродственную пару с общим отличием": "Waiting for an unrelated pair with a shared trait",
+ "малая популяция": "small population",
+ "отец не дожил до рождения": "father died before birth",
+ "родители из разных видов": "parents of different species",
+ "популяция достигла предела": "population limit reached",
+ "ещё действует перерыв между разделениями": "waiting for the next split window",
+ "ещё нет третьего поколения": "no third generation yet",
+ "близкое родство": "close relatives",
+ "недостаточно потомков с общим отличием родителя": "too few offspring share the parent’s trait",
+ "Ещё не появились": "Not yet present",
+ "Вымерли на": "Extinct on day",
+ "Нет пары": "No mate",
+ "Готовы": "Ready",
+ "Беременных лис": "Pregnant foxes",
+ "Лис с добычей за последние": "Foxes with a catch in the last",
+ "суток": "days",
+ "Год": "Year",
+ "Обычная видимость": "Normal visibility",
+ "Трава растёт быстрее": "Grass grows faster",
+ "Лес даёт укрытие": "Trees provide shelter",
+ "Видимость снижена": "Reduced visibility",
+ "Вода уходит быстрее": "Faster water loss",
+ "Движение замедлено": "Slower movement",
+ "Сильный ветер": "Strong wind",
+ "Болеют": "Sick",
+ "Отравлены": "Poisoned",
+ "Болезнь": "Illness",
+ "Временный иммунитет": "Temporary immunity",
+ "Отравление": "Poisoning",
+ "Помнит отравление ягодами": "Remembers berry poisoning",
+ "Здоровье в норме": "Healthy",
+ "Кормит детёныша": "Feeding young",
+ "Падение метеорита": "Meteorite impact",
+ "Водяной смерч": "Waterspout",
+ "Торнадо": "Tornado",
+ "Сильная молния": "Lightning strike",
+ "вручную": "manual",
+ "Задето животных": "Animals hit",
+ "погибло": "deaths",
+ "уничтожено растений": "plants destroyed",
+ "Скоро": "Soon",
+ "Всего": "Total",
+ "Нажми": "Press",
+ "Пуск": "Play",
+ "Стихийных бедствий нет": "No disasters",
+ "Пока без происшествий": "No incidents yet",
+ "от отравления": "from poisoning",
+ "во время болезни": "during illness",
+ "от голода": "from starvation",
+ "Возраст": "Age",
+ "Во время болезни": "During illness",
+ "Голод": "Starvation",
+ "Мутация окраса родителя": "Parent’s coat mutation",
+ "От родителя": "From parent",
+ "Предпочтения": "Preferences",
+ "Усвоение": "Digestion",
+ "Экономия энергии": "Energy savings",
+ "Экономия воды": "Water savings",
+ "Дальность поиска": "Search range",
+ "Обнаружение угроз": "Threat detection",
+ "Прогноз погони на": "Chase prediction for",
+ "тактов": "ticks",
+ "Нужна вода": "Thirsty",
+ "Пьют": "Drinking",
+ "Ищет встречи": "Seeking a mate",
+ "Автовыбор": "Auto-select",
+ "На поляне тихо": "The meadow is quiet",
+ "Камера сама найдёт первых животных": "The camera will find the first animals",
+ "Добавь животных или включи миграцию": "Add animals or enable migration",
+ "Спит в норе": "Sleeping in a den",
+ "Погоня за": "Chasing",
+ "до цели": "to target",
+ "рядом": "nearby",
+ "мутация": "mutation",
+ "Показать крупный план": "Show close-up",
+ "До отчёта": "Next report in",
+ "Сводка доступна в любой момент": "Report available anytime",
+ "Пауза": "Pause",
+ "Первое рождение за год": "First birth of the year",
+ "от родителей": "from parents",
+ "Появилось ночное животное": "Nocturnal animal appeared",
+ "активнее в темноте": "more active in darkness",
+ "Изменилось строение тела": "Body structure changed",
+ "Предельная острота чувств": "Peak sensory ability",
+ "ночное зрение": "night vision",
+ "слух": "hearing",
+ "обоняние": "smell",
+ "Выросла нейросеть": "Neural network grew",
+ "унаследовал сеть с дополнительными нейронами": "inherited a network with extra neurons",
+ "Теперь их в скрытом слое": "Hidden layer now has",
+ "вызвано вручную": "triggered manually",
+ "Пик численности за год": "Annual population peak",
+ "На поляне было животных": "Animals on the meadow",
+ "Жизнь вернулась": "Life returned",
+ "Первые животные на поляне": "First animals in the meadow",
+ "Зайцы и лисы по происхождению": "Hares and foxes by ancestry",
+ "Поляна опустела": "Empty meadow",
+ "Не осталось ни одного животного": "No animals left",
+ "Миграция включена": "Migration enabled",
+ "Резкий спад": "Sharp decline",
+ "За сутки численность упала с": "In one day the population fell from",
+ "до": "to",
+ "животных": "animals",
+ "Популяция восстановилась": "Population recovered",
+ "За сутки число животных выросло с": "In one day the population grew from",
+ "На поляне не осталось животных": "No animals left in the meadow",
+ "Завершён год": "Completed year",
+ "За год": "Year",
+ "Новых видов": "New species",
+ "Впервые дали потомство": "First offspring",
+ "Вымерло": "Extinctions",
+ "До обновления сохранилась только часть событий": "Only some events from before the update are available",
+ "За этот период ещё нет записей": "No records for this period yet",
+ "Событий": "Events",
+ "Полных суток": "Full days",
+ "Животных сейчас": "Animals now",
+ "Родилось всего": "Total births",
+ "макс": "max",
+ "Живых видов": "Living species",
+ "Новых видов с потомством": "New species with offspring",
+ "Вымерло новых видов": "Extinct new species",
+ "Хищников": "Predators",
+ "травоядных": "herbivores",
+ "Пик численности": "Population peak",
+ "Суммарные рождения": "Total births",
+ "потери": "losses",
+ "мутации и рекорд поколений включают историю до обновления": "mutations and generation records include pre-update history",
+ "Пик пересчитан по графику": "Peak recalculated from the chart",
+ "Старая поляна": "Older meadow",
+ "График": "Chart",
+ "рекорды": "records",
+ "потери и хроника ведутся с": "losses and timeline start on day",
+ "го дня": "",
+ "Мутации признаков": "Trait mutations",
+ "Мутации нейросетей": "Network mutations",
+ "Завершённые бедствия": "Disasters ended",
+ "Погибло животных": "Animal deaths",
+ "Карта": "Terrain",
+ "растения": "plants",
+ "время года и погода сохранятся": "season and weather will stay",
+ "Появятся": "Starting population",
+ "зайца и": "hares and",
+ "лис с новыми нейросетями": "foxes with new networks",
+ "История наблюдений сбросится": "Observation history will reset",
+ "Новая карта заменит прежнюю": "A new map will replace this one",
+ "Растения": "Plants",
+ "животные": "animals",
+ "их нейросети и история наблюдений создаются заново": "their networks and observation history will start fresh",
+ "Демонстрация без сохранения": "Unsaved demo",
+ "Заселить эту карту заново": "Repopulate this map",
+ "Создать новый мир": "Create new world",
+ "Текущая сводка": "Current summary",
+ "Сброс эволюции на этой карте": "Restart evolution on this map",
+ "Перед сменой мира": "Before changing worlds",
+ "Нажми ближе к животному": "Click closer to an animal",
+ "Выбери сушу без камней": "Choose dry ground without rocks",
+ "Добавлено ягод": "Berries added",
+ "На карте уже": "Already on the map",
+ "ягод": "berries",
+ "Выбери свободное место": "Choose an open spot",
+ "Достигнут предел численности": "Population limit reached",
+ "Заселение пустой поляны": "Settling an empty meadow",
+ "Следи": "Watch",
+ "как растёт трава и приходят первые животные": "the grass grow and the first animals arrive",
+ "Катастрофы повторяются по кругу": "Disasters repeat in a loop",
+ "чтобы продолжить наблюдение": "to keep watching",
+ "Новые виды отмечены на карте": "New species are marked on the map",
+ "Открой": "Open",
+ "Статистику": "Statistics",
+ "чтобы снова увидеть хронику": "to revisit the timeline",
+ "Ночная охота": "Night hunt",
+ "пример без сохранения": "unsaved demo",
+ "Точки на траве показывают запах добычи": "Dots on the grass mark prey scent",
+ "Внизу видна камера охотника": "The hunter’s camera is below",
+ "чтобы продолжить": "to continue",
+ "Ночная эволюция": "Night evolution",
+ "Камера под поляной закреплена за ночным животным": "The camera below the meadow is pinned to a nocturnal animal",
+ "чтобы увидеть его поведение до рассвета и после": "to see its behavior before and after dawn",
+ "В камере новорождённый лисёнок": "The camera shows a newborn fox cub",
+ "чтобы понаблюдать за семьёй": "to watch the family",
+ "Пример эволюции": "Evolution demo",
+ "Мохохвост": "Mosstail",
+ "Мохоглаз": "Mosseye",
+ "Мохоскок": "Mosshop",
+ "Мохозуб": "Mossfang",
+ "Мохолап": "Mosspaw",
+ "Мохоух": "Mossear",
+ "Мохонос": "Mossnose",
+ "Мохогрив": "Mossmane",
+ "Лунохвост": "Moontail",
+ "Луноглаз": "Mooneye",
+ "Луноскок": "Moonhop",
+ "Лунозуб": "Moonfang",
+ "Лунолап": "Moonpaw",
+ "Луноух": "Moonear",
+ "Лунонос": "Moonnose",
+ "Луногрив": "Moonmane",
+ "Златохвост": "Goldtail",
+ "Златоглаз": "Goldeye",
+ "Златоскок": "Goldhop",
+ "Златозуб": "Goldfang",
+ "Златолап": "Goldpaw",
+ "Златоух": "Goldear",
+ "Златонос": "Goldnose",
+ "Златогрив": "Goldmane",
+ "Росохвост": "Dewtail",
+ "Росоглаз": "Deweye",
+ "Рососкок": "Dewhop",
+ "Росозуб": "Dewfang",
+ "Росолап": "Dewpaw",
+ "Росоух": "Dewear",
+ "Росонос": "Dewnose",
+ "Росогрив": "Dewmane",
+ "Инехвост": "Frosttail",
+ "Инеглаз": "Frosteye",
+ "Инескок": "Frosthop",
+ "Инезуб": "Frostfang",
+ "Инелап": "Frostpaw",
+ "Инеух": "Frostear",
+ "Иненос": "Frostnose",
+ "Инегрив": "Frostmane",
+ "Медохвост": "Honeytail",
+ "Медоглаз": "Honeyeye",
+ "Медоскок": "Honeyhop",
+ "Медозуб": "Honeyfang",
+ "Медолап": "Honeypaw",
+ "Медоух": "Honeyear",
+ "Медонос": "Honeynose",
+ "Медогрив": "Honeymane",
+ "Синехвост": "Bluetail",
+ "Синеглаз": "Blueeye",
+ "Синескок": "Bluehop",
+ "Синезуб": "Bluefang",
+ "Синелап": "Bluepaw",
+ "Синеух": "Blueear",
+ "Синенос": "Bluenose",
+ "Синегрив": "Bluemane",
+ "Дымохвост": "Smoketail",
+ "Дымоглаз": "Smokeeye",
+ "Дымоскок": "Smokehop",
+ "Дымозуб": "Smokefang",
+ "Дымолап": "Smokepaw",
+ "Дымоух": "Smokeear",
+ "Дымонос": "Smokenose",
+ "Дымогрив": "Smokemane",
+ "Белохвост": "Snowtail",
+ "Белоглаз": "Snoweye",
+ "Белоскок": "Snowhop",
+ "Белозуб": "Snowfang",
+ "Белолап": "Snowpaw",
+ "Белоух": "Snowear",
+ "Белонос": "Snownose",
+ "Белогрив": "Snowmane",
+ "Янтарехвост": "Ambertail",
+ "Янтареглаз": "Ambereye",
+ "Янтарескок": "Amberhop",
+ "Янтарезуб": "Amberfang",
+ "Янтарелап": "Amberpaw",
+ "Янтареух": "Amberear",
+ "Янтаренос": "Ambernose",
+ "Янтарегрив": "Ambermane",
+ "Сумракохвост": "Dusktail",
+ "Сумракоглаз": "Duskeye",
+ "Сумракоскок": "Duskhop",
+ "Сумракозуб": "Duskfang",
+ "Сумраколап": "Duskpaw",
+ "Сумракоух": "Duskear",
+ "Сумраконос": "Dusknose",
+ "Сумракогрив": "Duskmane",
+ "Листохвост": "Leaftail",
+ "Листоглаз": "Leafeye",
+ "Листоскок": "Leafhop",
+ "Листозуб": "Leaffang",
+ "Листолап": "Leafpaw",
+ "Листоух": "Leafear",
+ "Листонос": "Leafnose",
+ "Листогрив": "Leafmane"
+}
+
+// Translation stays at the display boundary. Saved history and the animal AI use the original strings.
+const root=document.documentElement
+const preferences={get(key,fallback){try{return localStorage.getItem('meadow.ui.'+key)||fallback}catch{return fallback}},
+ set(key,value){try{localStorage.setItem('meadow.ui.'+key,value)}catch{}}}
+root.lang=preferences.get('language',navigator.language.startsWith('ru')?'ru':'en')
+root.dataset.theme=preferences.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')
+const nightUI=()=>root.dataset.theme==='dark'
+const words=new Map(Object.entries(englishText))
+for(const [key,value] of words){
+ if(key.length>1&&!words.has(key.toLowerCase()))words.set(key.toLowerCase(),value.toLowerCase())
+}
+const phrases=new RegExp([...words.keys()].filter(k=>/^[а-яё ]+$/i.test(k)).sort((a,b)=>b.length-a.length).join('|'),'gi')
+function translate(value){
+ if(root.lang!=='en'||typeof value!=='string'||!/[а-яё]/i.test(value))return value
+ const key=value.trim()
+ if(words.has(key))return value.replace(key,()=>words.get(key))
+ return value.replace(/Нажми на поляну, чтобы добавить/g,'Click the meadow to add')
+  .replace(/До отчёта · /g,'Next report in ')
+  .replace(/До проверки взрослых пар — /g,'Next adult pair check in ')
+  .replace(/\b(\d+) сут\./g,(_,n)=>n+(n==='1'?' day':' days'))
+  .replace(/«Пуск», чтобы продолжить наблюдение/g,'Play to keep watching')
+  .replace(/«Пуск», чтобы увидеть его поведение до рассвета и после/g,'Play to watch its behavior before and after dawn')
+  .replace(/«Пуск», чтобы понаблюдать за семьёй/g,'Play to watch the family')
+  .replace(/«Пуск», чтобы/g,'Play to')
+  .replace(/«Пуск»/g,'Play')
+  .replace(/-й день|-й(?![а-яё])|‑й день|-го дня/g,'').replace(phrases,k=>words.get(k)??words.get(k.toLowerCase())??k)
+}
+const originals=new WeakMap()
+function localizeNode(node){
+ if(node.nodeType===3){
+  const original=originals.get(node)
+  const raw=original&&node.data===original.output?original.raw:node.data
+  if(!/[а-яё]/i.test(raw))return
+  const output=translate(raw)
+  if(output!==node.data)node.data=output
+  originals.set(node,{raw,output})
+ }else if(node.nodeType===1&&!node.matches('script,style,.preferences,.preferences *')){
+  for(const attr of ['title','aria-label']){
+   const a=node.getAttributeNode(attr)
+   if(!a)continue
+   const old=originals.get(a)
+   const raw=old&&a.value===old.output?old.raw:a.value
+   const output=translate(raw)
+   if(output!==a.value)a.value=output
+   originals.set(a,{raw,output})
+  }
+  for(const child of node.childNodes)localizeNode(child)
+ }
+}
+const mainUI=document.querySelector('main')
+const uiObserver=new MutationObserver(records=>{
+ if(root.lang!=='en')return
+ for(const r of records){
+  if(r.type==='childList'){for(const node of r.addedNodes)localizeNode(node)}
+  else localizeNode(r.target)
+ }
+})
+function refreshPreferences(){
+ uiObserver.disconnect()
+ const en=root.lang==='en',dark=nightUI()
+ const langButton=document.getElementById('language'),themeButton=document.getElementById('theme')
+ langButton.textContent=en?'RU':'EN'
+ langButton.title=en?'Переключить на русский':'Switch to English'
+ langButton.setAttribute('aria-label',langButton.title)
+ themeButton.textContent=dark?'☀':'☾'
+ themeButton.title=dark?(en?'Light theme':'Светлая тема'):(en?'Dark theme':'Тёмная тема')
+ themeButton.setAttribute('aria-label',themeButton.title)
+ localizeNode(mainUI)
+ if(en)uiObserver.observe(mainUI,{subtree:true,childList:true,attributes:true,attributeFilter:['title','aria-label']})
+}
+document.getElementById('language').onclick=()=>{
+ root.lang=root.lang==='ru'?'en':'ru'
+ preferences.set('language',root.lang)
+ refreshPreferences()
+ draw()
+}
+document.getElementById('theme').onclick=()=>{
+ root.dataset.theme=nightUI()?'light':'dark'
+ preferences.set('theme',root.dataset.theme)
+ refreshPreferences()
+ draw()
+}
+refreshPreferences()
+
 const $=id=>document.getElementById(id), w=$('world'),screenCtx=w.getContext('2d'),scene=document.createElement('canvas'),c=scene.getContext('2d'),g=$('plot').getContext('2d'),land=document.createElement('canvas')
 scene.width=land.width=480;scene.height=land.height=320
 const mode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')
@@ -657,7 +1554,7 @@ function markSpecies(){
  }
  const chosen=all.find(a=>a.sid===focusSpecies)
  if(chosen){
-  const name=(chosen.t===2?'Лисы → ':'Зайцы → ')+kindOf(chosen).name+' · '+role(kindOf(chosen))
+  const name=translate((chosen.t===2?'Лисы → ':'Зайцы → ')+kindOf(chosen).name+' · '+role(kindOf(chosen)))
   c.font='bold 9px Segoe UI, sans-serif'
   const width=c.measureText(name).width+12
   const x=Math.round(Math.max(1,Math.min(479-width,chosen.x-width/2))),y=Math.round(chosen.y<30?chosen.y+12:chosen.y-28)
@@ -1191,7 +2088,7 @@ if(free(x,y)){
 function sample(){
 historyData.push(groups.map(a=>a.length));if(historyData.length>121)historyData.shift()
 g.clearRect(0,0,520,240);let max=Math.max(20,...historyData.flat())
-for(let j=0;j<4;j++){g.fillStyle='#e2e6d8';g.fillRect(0,12+j*70,520,2)}
+for(let j=0;j<4;j++){g.fillStyle=nightUI()?'#31554a':'#e2e6d8';g.fillRect(0,12+j*70,520,2)}
 colors.forEach((color,t)=>{g.strokeStyle=color;g.lineWidth=5;g.beginPath();historyData.forEach((v,i)=>g.lineTo(i*4.3,222-v[t]*210/max));g.stroke()})
 }
 let extinct=[null,null,null],family='',pairs=new Map()
@@ -1449,7 +2346,7 @@ function mutateNetwork(n){
 function save(){
  if(demo){$('saveState').textContent='Пример без сохранения';return}
  try{
-  const state={splitInterval:4000,journal,trails,eco,hazards,mapSeed,climate,species,berries,discovery,threshold:$('threshold').value,extinct,family,groups,stats,time,serial,neuralMutations,historyData,births,mutations,event:$('event').textContent,
+  const state={splitInterval:4000,journal,trails,eco,hazards,mapSeed,climate,species,berries,discovery,threshold:$('threshold').value,extinct,family,groups,stats,time,serial,neuralMutations,historyData,births,mutations,event:originals.get($('event').firstChild)?.raw??$('event').textContent,
     rate:$('rate').value,neuralRate:$('neuralRate').value,learning:$('learn').checked}
   localStorage.setItem(key,JSON.stringify(state))
   $('saveState').textContent='Поляна и сети сохранены в браузере'
@@ -1575,7 +2472,7 @@ function clearChoices(){
 }
 $('learn').onchange=()=>{clearChoices();draw()}
 $('forget').onclick=()=>{
- if(!confirm('Сбросить обученные веса и статистику обоих видов? Животные останутся на поляне.'))return
+ if(!confirm(translate('Сбросить обученные веса и статистику обоих видов? Животные останутся на поляне.')))return
  stats=newStats()
  for(const a of groups[1].concat(groups[2])){a.brain=network();a.added=a.wired=a.changes=0}
  clearChoices();save();draw()
@@ -2181,7 +3078,7 @@ function renderNetwork(){
  $('feedback').textContent='Награда за прошлый ход '+(previous===undefined?'—':number(previous))+' · Изменено весов '+changed+' / '+totalWeights(w)+' · Внутренних связей '+w.links.length
  net.save();net.scale(2,2);net.clearRect(0,0,620,460)
  function label(str,x,y,color='#eff6e9',align='left',size=15){
-  net.font='600 '+size+'px Segoe UI, sans-serif';net.fillStyle=color;net.textAlign=align;net.textBaseline='middle';net.fillText(str,x,y)
+  net.font='600 '+size+'px Segoe UI, sans-serif';net.fillStyle=color;net.textAlign=align;net.textBaseline='middle';net.fillText(translate(str),x,y)
  }
  label('Входы',6,17);label('Скрытый слой',300,17,'#eff6e9','center');label('Оценки',467,17)
  const X=[157,300,447],Y=[i=>50+i*32,i=>i===size?448:48+(i-firstUnit)*400/visible,i=>77+i*82]
@@ -2450,7 +3347,7 @@ function populations(){
   if(pack.length)extinct[t]=null
   else extinct[t]??=1+Math.floor(time/200)
   const el=$('pop'+t)
-  el.style.color=!canPair?'#a33835':'#275942'
+  el.style.color=nightUI()?(!canPair?'#ffab97':'#a3dfbe'):!canPair?'#a33835':'#275942'
   el.textContent=names[t]+' · '+(!pack.length?(!eco.seen[t]?'Ещё не появились':'Вымерли на '+extinct[t]+'-й день'):f+' ♀  '+m+' ♂ · '+(!canPair?'Нет пары':'Готовы '+pack.filter(a=>ready(a,!!a.mateId)).length))
  }
  $('foxInfo').textContent='Беременных лис — '+groups[2].filter(a=>a.pregnancy).length+' · Лис с добычей за последние 16 суток — '+groups[2].filter(recentCatch).length
@@ -2640,7 +3537,7 @@ function drawDisaster(){
  const h=hazards.events.at(-1),t=h?time-h.start-32:0
  const msg=h?(t<0?'⚠ Скоро · ':'⚠ ')+disasters[h.type]+(hazards.events.length>1?' · Всего '+hazards.events.length:'')+(paused?' · Нажми «Пуск»':''):'Стихийных бедствий нет'
  if($('warning').textContent!==msg)$('warning').textContent=msg
- $('warning').style.color=h?'#9b301d':'#275942'
+ $('warning').style.color=nightUI()?(h?'#ffab97':'#a3dfbe'):h?'#9b301d':'#275942'
  $('disasterLog').textContent=hazards.log.join('\n\n')||'Пока без происшествий'
  for(const event of hazards.events)paintEvent(event)
  if(aimed>=0&&aimPoint){
@@ -3006,13 +3903,13 @@ function reportGraph(){
  points.push(census())
  const ctx=$('runChart').getContext('2d')
  const max=Math.max(5,...points.flatMap(p=>p.slice(1)))
- ctx.clearRect(0,0,720,154);ctx.font='14px Segoe UI';ctx.fillStyle='#496454'
+ ctx.clearRect(0,0,720,154);ctx.font='14px Segoe UI';ctx.fillStyle=nightUI()?'#bdd5c8':'#496454'
  for(const n of [0,Math.round(max/2),max]){
   const y=122-n/max*105
-  ctx.fillText(String(n),4,y+4);ctx.strokeStyle='#dfe6db';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(710,y);ctx.stroke()
+  ctx.fillText(String(n),4,y+4);ctx.strokeStyle=nightUI()?'#31554a':'#dfe6db';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(710,y);ctx.stroke()
  }
- ctx.fillText('День '+(1+Math.floor(journal.since/200)),38,145)
- if(time-journal.since>=200)ctx.fillText('День '+eventDay(time),620,145)
+ ctx.fillText(translate('День')+' '+(1+Math.floor(journal.since/200)),38,145)
+ if(time-journal.since>=200)ctx.fillText(translate('День')+' '+eventDay(time),620,145)
  const legend=$('chartLegend');legend.innerHTML=''
  for(let t=1;t<=2;t++){
   ctx.beginPath();ctx.strokeStyle=colors[t];ctx.lineWidth=2.7
